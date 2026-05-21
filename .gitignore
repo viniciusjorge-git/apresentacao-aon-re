@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*~
+.vscode/
+.idea/
+
+# Office lock files
+~$*
+*.tmp
+
+# Local notes (private documents that shouldn't be published)
+*.docx
+*.pptx
+*.xlsx
+*.pdf
+aon_logo_signature_red_rgb.jpg
+
+# Node, etc. (not used but defensive)
+node_modules/
+dist/
+build/
+.env
+.env.*

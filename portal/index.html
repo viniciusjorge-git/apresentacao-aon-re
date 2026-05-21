@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>FL Portal — Protótipo</title>
+<meta name="viewport" content="width=1440, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* === tokens.css === */
+/* FL Portal — Design Tokens
+   Type-led, premium minimal. Inspired by Aon Re presentation aesthetic
+   + Wise-style generous radius + a sage accent. Original. */
+
+:root {
+  /* Neutrals */
+  --ink:        #161618;
+  --ink-2:      #2a2a2d;
+  --ink-3:      #4a4a4f;
+  --gray:       #76767b;
+  --gray-2:     #a4a4a9;
+  --gray-3:     #d1d1d4;
+  --line:       rgba(20, 20, 22, 0.08);
+  --line-2:     rgba(20, 20, 22, 0.14);
+  --paper:      #fafaf7;
+  --paper-2:    #f4f3ee;
+  --white:      #ffffff;
+
+  /* Accent — sage / forest */
+  --accent:     oklch(0.62 0.13 155);
+  --accent-2:   oklch(0.55 0.13 155);
+  --accent-3:   oklch(0.96 0.03 155);
+  --accent-ink: oklch(0.28 0.07 155);
+
+  /* Signals */
+  --positive:   oklch(0.62 0.13 155);
+  --warn:       oklch(0.72 0.16 75);
+  --danger:     oklch(0.58 0.18 25);
+  --info:       oklch(0.58 0.12 245);
+
+  /* Type */
+  --ff-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ff-text:    "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ff-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 0 rgba(20,20,22,0.04), 0 1px 2px rgba(20,20,22,0.04);
+  --shadow-md: 0 1px 0 rgba(20,20,22,0.04), 0 4px 16px -4px rgba(20,20,22,0.08);
+  --shadow-lg: 0 24px 48px -12px rgba(20,20,22,0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--ff-text);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.005em;
+  font-feature-settings: "ss01", "cv11";
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; padding: 0; }
+input, select, textarea { font-family: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* Reusable type */
+.t-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+.t-mono { font-family: var(--ff-mono); font-variant-numeric: tabular-nums; }
+.t-num { font-variant-numeric: tabular-nums; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  transition: background .2s var(--ease), color .2s var(--ease), transform .12s var(--ease);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--ink);
+  color: var(--white);
+}
+.btn-primary:hover { background: #000; }
+.btn-accent {
+  background: var(--accent);
+  color: var(--white);
+}
+.btn-accent:hover { background: var(--accent-2); }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.btn-ghost:hover { background: rgba(20,20,22,0.05); }
+.btn-outline {
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+}
+.btn-outline:hover { background: var(--paper-2); }
+.btn-lg { height: 52px; padding: 0 24px; font-size: 15px; border-radius: 14px; }
+
+/* Inputs */
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  font-size: 15px;
+  color: var(--ink);
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+  outline: none;
+}
+.input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(20,20,22,0.06); }
+
+/* Pills / badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.pill .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7;
+}
+.pill-accent  { background: var(--accent-3); color: var(--accent-ink); }
+.pill-warn    { background: oklch(0.96 0.04 75); color: oklch(0.35 0.08 75); }
+.pill-danger  { background: oklch(0.96 0.04 25); color: oklch(0.40 0.10 25); }
+.pill-info    { background: oklch(0.96 0.03 245); color: oklch(0.35 0.08 245); }
+.pill-neutral { background: rgba(20,20,22,0.06); color: var(--ink-2); }
+
+/* Card */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* Subtle hairline */
+.hairline { height: 1px; background: var(--line); }
+
+/* === layout.css === */
+/* FL Portal — Layout-specific styles */
+
+/* ---------- App shell ---------- */
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 264px 1fr;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--white);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 24px;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 15px;
+  font-family: var(--ff-display);
+}
+.brand-mark .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+.brand-name {
+  display: flex; flex-direction: column; line-height: 1.1;
+}
+.brand-name strong {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.012em;
+}
+.brand-name small {
+  font-size: 11px; color: var(--gray); letter-spacing: 0.04em;
+}
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-2);
+  padding: 14px 12px 8px;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: left;
+  width: 100%;
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+.nav-item:hover { background: var(--paper-2); color: var(--ink); }
+.nav-item.is-active {
+  background: var(--ink);
+  color: var(--white);
+}
+.nav-item.is-active .nav-count { background: rgba(255,255,255,0.16); color: var(--white); }
+.nav-icon {
+  width: 18px; height: 18px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.nav-icon svg { width: 18px; height: 18px; }
+.nav-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--paper-2);
+  color: var(--ink-3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  transition: background .15s var(--ease);
+  cursor: pointer;
+}
+.user-card:hover { background: var(--paper-2); }
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, oklch(0.62 0.13 155), oklch(0.46 0.10 195));
+  display: grid; place-items: center;
+  color: var(--white); font-weight: 600; font-size: 13px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.user-meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.user-meta strong { font-size: 13px; font-weight: 600; }
+.user-meta small { font-size: 11px; color: var(--gray); }
+
+/* ---------- Main canvas ---------- */
+.canvas { padding: 28px 40px 56px; min-width: 0; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.crumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--gray);
+}
+.crumb strong { color: var(--ink); font-weight: 600; }
+.crumb .sep { opacity: 0.4; }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.search {
+  position: relative;
+  width: 320px;
+}
+.search input {
+  height: 38px;
+  padding: 0 14px 0 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  width: 100%;
+  font-size: 13px;
+  color: var(--ink);
+  transition: border-color .15s var(--ease);
+}
+.search input:focus { outline: none; border-color: var(--line-2); }
+.search svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--gray);
+}
+.icon-btn {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-3);
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+.icon-btn:hover { background: var(--paper-2); color: var(--ink); }
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn .badge {
+  position: absolute;
+  margin-top: -16px; margin-left: 14px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger);
+  border: 2px solid var(--white);
+}
+
+/* ---------- Page header ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.page-head h1 {
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 6px 0 0;
+  line-height: 1.05;
+}
+.page-head .page-sub {
+  font-size: 14px;
+  color: var(--gray);
+  margin-top: 6px;
+}
+.page-head .page-actions { display: flex; gap: 10px; }
+
+/* ---------- Metric cards ---------- */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.metric {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-key {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray);
+  letter-spacing: -0.005em;
+  display: flex; align-items: center; gap: 8px;
+}
+.metric-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  display: grid; place-items: center;
+  color: var(--ink-3);
+}
+.metric-icon svg { width: 13px; height: 13px; }
+.metric-val {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-top: 14px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.metric-val .currency {
+  font-size: 16px; font-weight: 500; color: var(--gray); margin-right: 4px; vertical-align: 0.18em;
+}
+.metric-foot {
+  margin-top: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px;
+}
+.delta {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px;
+  font-weight: 600; font-size: 11px;
+  background: var(--accent-3); color: var(--accent-ink);
+}
+.delta.neg { background: oklch(0.96 0.04 25); color: oklch(0.40 0.10 25); }
+.delta svg { width: 11px; height: 11px; }
+.metric-foot .ref { color: var(--gray); }
+
+.metric-spark {
+  position: absolute;
+  right: 16px; top: 16px;
+  width: 84px; height: 30px;
+  opacity: 0.9;
+}
+
+/* ---------- Quick row (home) ---------- */
+.split-2 {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h3 {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.012em; margin: 0;
+}
+.panel-head .head-actions { display: flex; gap: 8px; align-items: center; }
+.panel-body { padding: 14px 8px; }
+.panel-foot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: var(--gray);
+}
+
+.tab-row { display: flex; gap: 2px; }
+.tab {
+  font-size: 13px; font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--gray);
+}
+.tab.is-active { background: var(--paper-2); color: var(--ink); }
+.tab:hover:not(.is-active) { color: var(--ink-2); }
+
+/* ---------- Chart placeholder (svg) ---------- */
+.chart-wrap { padding: 20px 22px 22px; }
+
+/* ---------- Activity list ---------- */
+.activity { padding: 6px 8px 6px; }
+.activity-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  align-items: center;
+}
+.activity-item:hover { background: var(--paper-2); }
+.activity-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--paper-2);
+  color: var(--ink-3);
+}
+.activity-dot svg { width: 13px; height: 13px; }
+.activity-dot.green { background: var(--accent-3); color: var(--accent-ink); }
+.activity-dot.warn  { background: oklch(0.96 0.04 75); color: oklch(0.35 0.08 75); }
+.activity-dot.info  { background: oklch(0.96 0.03 245); color: oklch(0.35 0.08 245); }
+.activity-body { min-width: 0; }
+.activity-title {
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.activity-meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.activity-time { font-size: 12px; color: var(--gray); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Table ---------- */
+.table-wrap { padding: 6px 6px 6px; }
+.table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  font-size: 13px;
+}
+.table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray);
+  text-align: left;
+  padding: 10px 14px;
+  background: transparent;
+}
+.table td {
+  padding: 14px 14px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tr { transition: background .12s var(--ease); }
+.table tbody tr:hover td { background: var(--paper-2); }
+.table tbody tr:first-child td { border-top: 1px solid var(--line); }
+.table td.t-num, .table th.t-num { text-align: right; font-variant-numeric: tabular-nums; }
+.table td.right, .table th.right { text-align: right; }
+
+.client {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.client-mono {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  display: grid; place-items: center;
+  font-weight: 600; font-size: 12px;
+  letter-spacing: -0.005em;
+  flex-shrink: 0;
+}
+.client-meta { display: flex; flex-direction: column; min-width: 0; }
+.client-meta strong { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+.client-meta small { font-size: 11px; color: var(--gray); }
+
+.code { font-family: var(--ff-mono); font-size: 12px; color: var(--ink-2); }
+
+/* ---------- Filters ---------- */
+.filters {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  font-size: 13px;
+  color: var(--ink-2);
+  transition: border-color .12s var(--ease), background .12s var(--ease);
+}
+.filter-chip:hover { background: var(--paper-2); }
+.filter-chip svg { width: 12px; height: 12px; color: var(--gray); }
+.filter-chip.is-active {
+  background: var(--ink); color: var(--white); border-color: var(--ink);
+}
+.filter-chip.is-active svg { color: var(--white); }
+.filter-spacer { flex: 1; }
+
+/* ---------- Login ---------- */
+.login {
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+}
+.login-left {
+  padding: 56px 56px 48px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+}
+.login-brand {
+  display: flex; align-items: center; gap: 12px;
+}
+.login-form-wrap {
+  margin: auto 0;
+  max-width: 420px;
+  width: 100%;
+}
+.login-form-wrap .eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+.login-form-wrap h1 {
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 10px 0 14px;
+  line-height: 1.02;
+}
+.login-form-wrap .sub {
+  font-size: 15px;
+  color: var(--gray);
+  margin-bottom: 36px;
+  line-height: 1.45;
+}
+.field {
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;
+}
+.field label {
+  font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: -0.005em;
+}
+.field-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.field-row a { font-size: 12px; color: var(--gray); }
+.field-row a:hover { color: var(--ink); text-decoration: underline; }
+
+.checkbox {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--ink-2); cursor: pointer;
+}
+.checkbox input { width: 16px; height: 16px; accent-color: var(--ink); cursor: pointer; }
+
+.login-foot {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--gray);
+}
+.login-foot a { color: var(--ink); font-weight: 500; }
+.login-foot a:hover { text-decoration: underline; }
+
+.login-meta-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--gray);
+}
+.login-meta-row a:hover { color: var(--ink); }
+
+/* Login right — visual */
+.login-right {
+  background: var(--ink);
+  color: var(--white);
+  padding: 56px 56px 48px;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.login-right::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 20%, oklch(0.42 0.10 155 / 0.45), transparent 55%),
+    radial-gradient(circle at 10% 90%, oklch(0.30 0.05 220 / 0.40), transparent 55%);
+}
+.login-right > * { position: relative; z-index: 1; }
+.lr-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; opacity: 0.6;
+}
+.lr-headline {
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  margin-top: 16px;
+  max-width: 520px;
+}
+.lr-headline em { font-style: normal; opacity: 0.55; font-weight: 300; }
+.lr-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+.lr-stat .k {
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  opacity: 0.55; margin-bottom: 8px;
+}
+.lr-stat .v {
+  font-size: 28px; font-weight: 500; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right-side ticker stream */
+.lr-stream {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 28px -24px 24px 0;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 0, black 10%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 10%, black 90%, transparent 100%);
+  pointer-events: none;
+}
+.lr-stream-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: lr-stream 38s linear infinite;
+  will-change: transform;
+}
+@keyframes lr-stream {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+
+.tk-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: tk-float 6s ease-in-out infinite;
+}
+.tk-card:nth-child(2n)   { animation-delay: -1.5s; }
+.tk-card:nth-child(3n)   { animation-delay: -3s; }
+.tk-card:nth-child(4n+1) { animation-delay: -4.5s; }
+@keyframes tk-float {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(6px); }
+}
+
+.tk-row1 {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase;
+  opacity: 0.7;
+}
+.tk-row1 .tk-code { font-weight: 600; opacity: 0.85; font-family: var(--ff-mono); letter-spacing: 0.04em; }
+.tk-row1 .tk-status { display: inline-flex; align-items: center; gap: 6px; opacity: 0.85; }
+.tk-row1 .tk-status .pulse {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: oklch(0.75 0.18 155);
+  box-shadow: 0 0 0 0 oklch(0.75 0.18 155 / 0.6);
+  animation: tk-pulse 1.8s ease-out infinite;
+}
+.tk-row1 .tk-status.warn .pulse { background: oklch(0.78 0.16 75); box-shadow: 0 0 0 0 oklch(0.78 0.16 75 / 0.6); }
+.tk-row1 .tk-status.cool .pulse { background: oklch(0.70 0.12 245); box-shadow: 0 0 0 0 oklch(0.70 0.12 245 / 0.6); }
+.tk-row1 .tk-status.muted .pulse { background: rgba(255,255,255,0.6); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+@keyframes tk-pulse {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.tk-title {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+.tk-sub { font-size: 12px; opacity: 0.55; margin-top: 2px; }
+
+.tk-foot {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.10);
+}
+.tk-prem {
+  font-size: 18px; font-weight: 500; letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.tk-prem small { font-size: 11px; opacity: 0.55; margin-right: 4px; font-weight: 400; }
+.tk-delta {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.tk-delta.up   { background: oklch(0.40 0.10 155 / 0.4); color: oklch(0.85 0.14 155); }
+.tk-delta.down { background: oklch(0.35 0.13 25 / 0.4); color: oklch(0.85 0.16 25); }
+.tk-delta svg { width: 9px; height: 9px; }
+.lr-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(circle at 65% 50%, black 0%, transparent 75%);
+  pointer-events: none;
+}
+.lr-dot-grid {
+  position: absolute; right: -100px; top: 50%; transform: translateY(-50%);
+  width: 600px; height: 600px;
+  opacity: 0.6;
+}
+
+/* ---------- Empty / placeholder screens ---------- */
+.placeholder {
+  background: var(--white);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  padding: 80px 40px;
+  text-align: center;
+  color: var(--gray);
+}
+.placeholder h2 {
+  font-size: 22px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--ink); margin: 0 0 6px;
+}
+.placeholder p { font-size: 13px; margin: 0; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--white);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-lg);
+  animation: toast-in .35s var(--ease);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* === wizard.css === */
+/* FL Portal — Nova Cotação wizard */
+
+.wizard {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ----- Side stepper ----- */
+.wz-side {
+  position: sticky;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wz-progress {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px 22px 18px;
+}
+.wz-progress-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.wz-progress-head .t-eyebrow { color: var(--gray); }
+.wz-progress-head .pct {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wz-bar {
+  height: 4px; border-radius: 99px; background: var(--paper-2);
+  overflow: hidden;
+}
+.wz-bar > span {
+  display: block; height: 100%;
+  background: var(--accent);
+  transition: width .35s var(--ease);
+}
+
+.wz-steps { display: flex; flex-direction: column; gap: 2px; }
+.wz-step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background .15s var(--ease);
+}
+.wz-step:hover { background: var(--paper-2); }
+.wz-step.is-current {
+  background: var(--paper-2);
+}
+.wz-step .wz-marker {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--line-2);
+  background: var(--white);
+  color: var(--gray);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: all .2s var(--ease);
+}
+.wz-step.is-done .wz-marker {
+  background: var(--accent); border-color: var(--accent); color: var(--white);
+}
+.wz-step.is-current .wz-marker {
+  border-color: var(--ink); color: var(--ink); border-width: 2px;
+}
+.wz-step .wz-marker svg { width: 13px; height: 13px; }
+.wz-step .wz-label {
+  display: flex; flex-direction: column; min-width: 0;
+}
+.wz-step .wz-name {
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  letter-spacing: -0.005em;
+}
+.wz-step.is-current .wz-name { color: var(--ink); font-weight: 600; }
+.wz-step.is-done .wz-name { color: var(--ink-3); }
+.wz-step .wz-hint {
+  font-size: 11px; color: var(--gray); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* connector line between steps */
+.wz-steps { position: relative; }
+.wz-steps::before {
+  content: "";
+  position: absolute;
+  left: 21px; top: 24px; bottom: 24px;
+  width: 1.5px; background: var(--line);
+  z-index: 0;
+}
+.wz-step .wz-marker { position: relative; z-index: 1; }
+
+/* ----- Summary card under stepper ----- */
+.wz-summary {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+}
+.wz-summary h4 {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--gray);
+  margin: 0 0 12px;
+}
+.wz-summary-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.wz-summary-row:first-of-type { border-top: none; padding-top: 0; }
+.wz-summary-row .k {
+  font-size: 12px; color: var(--gray);
+  flex-shrink: 0;
+}
+.wz-summary-row .v {
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  text-align: right; min-width: 0;
+}
+.wz-summary-row .v.dim { color: var(--gray-2); font-weight: 400; font-style: italic; }
+
+/* ----- Main panel ----- */
+.wz-main {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+}
+.wz-main-head {
+  padding: 28px 32px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.wz-main-head .t-eyebrow { color: var(--gray); }
+.wz-main-head h2 {
+  font-size: 28px; font-weight: 600; letter-spacing: -0.022em;
+  margin: 8px 0 6px; line-height: 1.1;
+}
+.wz-main-head .sub {
+  font-size: 14px; color: var(--gray); margin: 0;
+  max-width: 620px; line-height: 1.5;
+}
+
+.wz-body { padding: 28px 32px; flex: 1; }
+.wz-body .group + .group { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.wz-body .group-label {
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  margin-bottom: 14px; letter-spacing: -0.01em;
+}
+.wz-body .group-hint { font-size: 12px; color: var(--gray); margin-top: -10px; margin-bottom: 14px; }
+
+.wz-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px;
+  border-top: 1px solid var(--line);
+}
+.wz-foot-info { font-size: 12px; color: var(--gray); }
+.wz-foot-actions { display: flex; gap: 10px; }
+
+/* ----- Option cards (Produto, Tipo, Modalidade) ----- */
+.opt-grid {
+  display: grid;
+  gap: 12px;
+}
+.opt-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.opt-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.opt-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+.opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 20px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s var(--ease), background .15s var(--ease), transform .12s var(--ease);
+  min-height: 124px;
+}
+.opt:hover { border-color: var(--line-2); background: var(--paper-2); }
+.opt.is-selected {
+  border-color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--ink) inset;
+}
+.opt .opt-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  display: grid; place-items: center;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.opt.is-selected .opt-icon { background: var(--ink); color: var(--white); }
+.opt .opt-name {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.012em; color: var(--ink);
+}
+.opt .opt-desc {
+  font-size: 12px; color: var(--gray); line-height: 1.4; margin: 0;
+}
+.opt .opt-check {
+  position: absolute; right: 14px; top: 14px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  background: var(--white);
+  display: grid; place-items: center;
+  color: var(--white);
+}
+.opt.is-selected .opt-check {
+  background: var(--ink); border-color: var(--ink);
+}
+.opt.is-selected .opt-check svg { display: block; }
+.opt .opt-check svg { display: none; width: 11px; height: 11px; }
+
+.opt.compact { min-height: auto; padding: 14px 16px; flex-direction: row; align-items: center; gap: 12px; }
+.opt.compact .opt-icon { width: 28px; height: 28px; border-radius: 8px; margin: 0; }
+.opt.compact .opt-name { font-size: 14px; font-weight: 500; }
+.opt.compact .opt-check { position: static; margin-left: auto; }
+
+/* Big modality cards */
+.opt.modality { min-height: 156px; }
+.opt.modality .opt-icon { width: 44px; height: 44px; border-radius: 12px; }
+.opt.modality .opt-icon svg { width: 22px; height: 22px; }
+.opt.modality .opt-name { font-size: 18px; }
+
+/* ----- Fields ----- */
+.f-grid {
+  display: grid;
+  gap: 16px 18px;
+}
+.f-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.f-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.f-grid.cnpj   { grid-template-columns: 240px 1fr; }
+
+.f {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.f.span-2 { grid-column: span 2; }
+.f-label {
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  letter-spacing: -0.005em;
+}
+.f-label .req { color: var(--danger); margin-left: 2px; }
+.f-hint { font-size: 11px; color: var(--gray); margin-top: 2px; }
+.f-input {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+  font-family: inherit;
+  color: var(--ink);
+  width: 100%;
+}
+.f-input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(20,20,22,0.06); }
+.f-input[readonly], .f-input.is-readonly {
+  background: var(--paper-2); color: var(--ink-2); cursor: default;
+}
+.f-input.with-suffix { padding-right: 40px; }
+.f-suffix {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; color: var(--gray); pointer-events: none;
+}
+.f-prefix {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; color: var(--gray); pointer-events: none;
+}
+.f-input.with-prefix { padding-left: 38px; }
+.f-wrap { position: relative; }
+
+/* CNPJ lookup */
+.cnpj-row {
+  display: flex; gap: 10px;
+}
+.cnpj-row .f-input { flex: 1; }
+.cnpj-result {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+.cnpj-result .full { grid-column: span 2; }
+.cnpj-result .ck { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; }
+.cnpj-result .cv { font-size: 14px; color: var(--ink); font-weight: 500; }
+
+/* Multi-select chips (especialidades) */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.chip-opt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  cursor: pointer;
+  transition: all .15s var(--ease);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: left;
+}
+.chip-opt:hover { background: var(--paper-2); }
+.chip-opt.is-on {
+  border-color: var(--ink); color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--ink) inset;
+}
+.chip-opt .cbox {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-2);
+  display: grid; place-items: center;
+  background: var(--white); color: var(--white);
+  flex-shrink: 0;
+}
+.chip-opt.is-on .cbox { background: var(--ink); border-color: var(--ink); }
+.chip-opt .cbox svg { display: none; width: 11px; height: 11px; }
+.chip-opt.is-on .cbox svg { display: block; }
+
+/* Yes/No question rows (controles internos) */
+.yn-list { display: flex; flex-direction: column; gap: 8px; }
+.yn-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+.yn-q { font-size: 14px; color: var(--ink); font-weight: 500; }
+.yn-q small { display: block; font-size: 12px; color: var(--gray); font-weight: 400; margin-top: 2px; }
+.yn-toggle {
+  display: flex; gap: 4px;
+  padding: 3px;
+  background: var(--paper-2);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.yn-toggle button {
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+  color: var(--gray);
+  transition: all .15s var(--ease);
+}
+.yn-toggle button:hover { color: var(--ink-2); }
+.yn-toggle button.is-on { background: var(--white); color: var(--ink); box-shadow: var(--shadow-sm); }
+.yn-toggle button.is-on.no { color: var(--ink); }
+
+/* Limits — multi entry */
+.limit-list { display: flex; flex-direction: column; gap: 10px; }
+.limit-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 130px 40px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+.limit-row .ln {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  display: grid; place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.limit-row .f-input { height: 36px; border: none; padding-left: 8px; background: transparent; }
+.limit-row .f-input:focus { box-shadow: none; }
+.limit-row select.f-input { padding-right: 28px; appearance: none; background-image: linear-gradient(45deg,transparent 50%,var(--gray) 50%),linear-gradient(135deg,var(--gray) 50%,transparent 50%); background-position: calc(100% - 14px) 16px, calc(100% - 10px) 16px; background-size: 4px 4px; background-repeat: no-repeat; }
+.limit-row .rm {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  color: var(--gray);
+  transition: background .12s var(--ease), color .12s var(--ease);
+}
+.limit-row .rm:hover { background: var(--paper-2); color: var(--danger); }
+.limit-row .rm:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.limit-add {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--line-2);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 4px;
+  transition: all .15s var(--ease);
+}
+.limit-add:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-2); }
+.limit-add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Slider — commission */
+.slider-wrap {
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.slider-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.slider-val {
+  font-size: 36px; font-weight: 600; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.slider-val small { font-size: 18px; font-weight: 500; color: var(--gray); margin-left: 4px; }
+.slider-meta { font-size: 12px; color: var(--gray); }
+.slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px;
+  background: var(--white);
+  border-radius: 999px;
+  outline: none;
+  border: 1px solid var(--line);
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 1px var(--ink-2), var(--shadow-md);
+}
+.slider::-moz-range-thumb {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 1px var(--ink-2);
+}
+.slider-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray); font-variant-numeric: tabular-nums; }
+
+/* Review screen */
+.review {
+  display: flex; flex-direction: column; gap: 18px;
+}
+.review-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+.review-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.review-card-head h4 {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.012em;
+  margin: 0; display: flex; align-items: center; gap: 10px;
+}
+.review-card-head h4 .stepnum {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent-3);
+  color: var(--accent-ink);
+  font-size: 11px;
+  display: grid; place-items: center;
+  font-weight: 700;
+}
+.review-card-head .edit {
+  font-size: 12px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px;
+}
+.review-card-head .edit:hover { color: var(--ink); text-decoration: underline; }
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+}
+.review-grid .span-2 { grid-column: span 2; }
+.review-grid .rk { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; }
+.review-grid .rv { font-size: 14px; color: var(--ink); font-weight: 500; }
+.review-grid .rv .tag-mini {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  background: var(--paper-2); border-radius: 999px;
+  font-size: 12px; margin-right: 6px; margin-bottom: 4px;
+  font-weight: 500; color: var(--ink-2);
+}
+
+/* Success state for "Analisar" */
+.analyze-cta {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--white);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+}
+.analyze-cta h4 {
+  font-size: 20px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 4px;
+}
+.analyze-cta p { font-size: 13px; opacity: 0.7; margin: 0; max-width: 540px; line-height: 1.5; }
+.analyze-cta .btn-accent {
+  height: 52px; padding: 0 28px; font-size: 15px; border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+
+<script type="text/babel" data-presets="env,react">
+/* === icons.jsx === */
+// FL Portal — Icon set (custom, simple line icons)
+// 24x24 viewBox, stroke-based, currentColor.
+
+const Icon = ({ d, size = 18, sw = 1.6, ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" strokeWidth={sw}
+       strokeLinecap="round" strokeLinejoin="round" {...rest}>
+    {d}
+  </svg>
+);
+
+const IconHome = (p) => <Icon {...p} d={<><path d="M3.5 11 12 4l8.5 7" /><path d="M5.5 10v9h5v-5h3v5h5v-9" /></>} />;
+const IconDash = (p) => <Icon {...p} d={<><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/></>} />;
+const IconQuote = (p) => <Icon {...p} d={<><path d="M5 4h10l4 4v12H5z" /><path d="M15 4v4h4" /><path d="M8.5 12h7M8.5 16h5" /></>} />;
+const IconPolicy = (p) => <Icon {...p} d={<><path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></>} />;
+const IconPay = (p) => <Icon {...p} d={<><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="M7 15h3" /></>} />;
+const IconClaim = (p) => <Icon {...p} d={<><path d="M12 3 3 7v6c0 4.5 3 7.5 9 11 6-3.5 9-6.5 9-11V7z" /><path d="M12 8v5" /><path d="M12 16v.01" /></>} />;
+const IconSettings = (p) => <Icon {...p} d={<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>} />;
+
+const IconSearch = (p) => <Icon {...p} d={<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-3.5-3.5" /></>} />;
+const IconBell = (p) => <Icon {...p} d={<><path d="M6 9a6 6 0 1 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6z" /><path d="M10 19a2 2 0 0 0 4 0" /></>} />;
+const IconPlus = (p) => <Icon {...p} d={<><path d="M12 5v14M5 12h14" /></>} />;
+const IconArrow = (p) => <Icon {...p} d={<><path d="M5 12h14M13 6l6 6-6 6" /></>} />;
+const IconArrowUp = (p) => <Icon {...p} d={<><path d="M7 14l5-5 5 5" /></>} />;
+const IconArrowDown = (p) => <Icon {...p} d={<><path d="M7 10l5 5 5-5" /></>} />;
+const IconDown = (p) => <Icon {...p} d={<><path d="m6 9 6 6 6-6" /></>} />;
+const IconCheck = (p) => <Icon {...p} d={<><path d="m5 12 5 5 9-10" /></>} />;
+const IconClock = (p) => <Icon {...p} d={<><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>} />;
+const IconMore = (p) => <Icon {...p} d={<><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></>} />;
+const IconFilter = (p) => <Icon {...p} d={<><path d="M3 6h18M6 12h12M10 18h4"/></>} />;
+const IconDownload = (p) => <Icon {...p} d={<><path d="M12 4v11m0 0-4-4m4 4 4-4" /><path d="M5 19h14" /></>} />;
+const IconUpload = (p) => <Icon {...p} d={<><path d="M12 16V5m0 0L8 9m4-4 4 4" /><path d="M5 19h14" /></>} />;
+const IconBuilding = (p) => <Icon {...p} d={<><rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5"/><path d="M8 7h3M8 11h3M8 15h3"/></>} />;
+const IconChart = (p) => <Icon {...p} d={<><path d="M4 19h16"/><path d="M7 16V9m5 7V5m5 11v-7"/></>} />;
+const IconEye = (p) => <Icon {...p} d={<><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></>} />;
+const IconEyeOff = (p) => <Icon {...p} d={<><path d="M3 3l18 18"/><path d="M10.6 6.2A10.5 10.5 0 0 1 12 6c6.5 0 10.5 6 10.5 6a14 14 0 0 1-3.5 4M6 7.5C3.5 9.4 1.5 12 1.5 12s4 6 10.5 6c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.6 9.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-1.2"/></>} />;
+const IconShield = (p) => <Icon {...p} d={<><path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6z"/></>} />;
+const IconBriefcase = (p) => <Icon {...p} d={<><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></>} />;
+const IconCalendar = (p) => <Icon {...p} d={<><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></>} />;
+const IconLogo = (p) => <Icon {...p} sw={1.8} d={<><path d="M4 20V8l8-4 8 4v12"/><path d="M4 14h16"/></>} />;
+
+Object.assign(window, {
+  Icon, IconHome, IconDash, IconQuote, IconPolicy, IconPay, IconClaim, IconSettings,
+  IconSearch, IconBell, IconPlus, IconArrow, IconArrowUp, IconArrowDown, IconDown,
+  IconCheck, IconClock, IconMore, IconFilter, IconDownload, IconUpload, IconBuilding,
+  IconChart, IconEye, IconEyeOff, IconShield, IconBriefcase, IconCalendar, IconLogo,
+});
+
+/* === shell.jsx === */
+// FL Portal — Sidebar + Topbar + small reusable bits
+
+const NAV_ITEMS = [
+  { id: 'home',         label: 'Home',          Icon: IconHome,     count: null },
+  { id: 'dashboard',    label: 'Dashboard',     Icon: IconDash,     count: null },
+  { id: 'cotacoes',     label: 'Cotações',      Icon: IconQuote,    count: 14 },
+  { id: 'apolices',     label: 'Apólices',      Icon: IconPolicy,   count: null },
+  { id: 'pagamentos',   label: 'Pagamentos',    Icon: IconPay,      count: 3 },
+  { id: 'sinistros',    label: 'Sinistros',     Icon: IconClaim,    count: null },
+  { id: 'configuracoes', label: 'Configurações', Icon: IconSettings, count: null },
+];
+
+function Sidebar({ active, onSelect, onLogout }) {
+  return (
+    <aside className="sidebar" data-screen-label="Sidebar">
+      <div className="brand">
+        <div className="brand-mark">
+          <span style={{position:'relative'}}>FL</span>
+        </div>
+        <div className="brand-name">
+          <strong>FL Portal</strong>
+          <small>Financial Lines</small>
+        </div>
+      </div>
+
+      <div className="nav-section-label">Menu</div>
+      <nav className="nav">
+        {NAV_ITEMS.map(it => (
+          <button
+            key={it.id}
+            className={'nav-item' + (active === it.id ? ' is-active' : '')}
+            onClick={() => onSelect(it.id)}
+          >
+            <span className="nav-icon"><it.Icon /></span>
+            <span>{it.label}</span>
+            {it.count != null && <span className="nav-count">{it.count}</span>}
+          </button>
+        ))}
+      </nav>
+
+      <div className="sidebar-foot">
+        <div className="user-card" onClick={onLogout} title="Sair">
+          <div className="avatar">RC</div>
+          <div className="user-meta">
+            <strong>Rafael Camargo</strong>
+            <small>Subscritor · Sênior</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Topbar({ crumb, onSearch }) {
+  return (
+    <div className="topbar">
+      <div className="crumb">
+        <span>FL Portal</span>
+        <span className="sep">/</span>
+        {crumb.map((c, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="sep">/</span>}
+            {i === crumb.length - 1 ? <strong>{c}</strong> : <span>{c}</span>}
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="topbar-right">
+        <div className="search">
+          <IconSearch />
+          <input
+            placeholder="Buscar apólices, cotações, clientes…"
+            onChange={(e) => onSearch && onSearch(e.target.value)}
+          />
+        </div>
+        <button className="icon-btn" title="Notificações" style={{position:'relative'}}>
+          <IconBell />
+          <span className="badge" />
+        </button>
+        <button className="icon-btn" title="Calendário"><IconCalendar /></button>
+      </div>
+    </div>
+  );
+}
+
+function PageHead({ eyebrow, title, sub, actions }) {
+  return (
+    <div className="page-head">
+      <div>
+        {eyebrow && <span className="t-eyebrow">{eyebrow}</span>}
+        <h1>{title}</h1>
+        {sub && <div className="page-sub">{sub}</div>}
+      </div>
+      {actions && <div className="page-actions">{actions}</div>}
+    </div>
+  );
+}
+
+function Pill({ tone = 'neutral', children, dot }) {
+  const cls = {
+    neutral: 'pill pill-neutral',
+    accent:  'pill pill-accent',
+    warn:    'pill pill-warn',
+    danger:  'pill pill-danger',
+    info:    'pill pill-info',
+  }[tone] || 'pill';
+  return (
+    <span className={cls}>
+      {dot && <span className="dot" />}
+      {children}
+    </span>
+  );
+}
+
+function Metric({ label, value, currency, delta, deltaTone = 'pos', caption, sparkline }) {
+  return (
+    <div className="metric">
+      <div className="metric-key">
+        <span>{label}</span>
+      </div>
+      {sparkline && <svg className="metric-spark" viewBox="0 0 84 30" preserveAspectRatio="none">{sparkline}</svg>}
+      <div className="metric-val">
+        {currency && <span className="currency">{currency}</span>}
+        {value}
+      </div>
+      <div className="metric-foot">
+        {delta != null && (
+          <span className={'delta' + (deltaTone === 'neg' ? ' neg' : '')}>
+            {deltaTone === 'neg' ? <IconArrowDown /> : <IconArrowUp />}
+            {delta}
+          </span>
+        )}
+        {caption && <span className="ref">{caption}</span>}
+      </div>
+    </div>
+  );
+}
+
+// Tiny sparkline helper — accepts array of values, returns <path/> children.
+function Spark({ values, color = 'currentColor', fill = 'none' }) {
+  const w = 84, h = 30;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - ((v - min) / span) * (h - 4) - 2;
+    return [x, y];
+  });
+  const d = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+  const fillD = `${d} L${w},${h} L0,${h} Z`;
+  return (
+    <>
+      {fill !== 'none' && <path d={fillD} fill={fill} />}
+      <path d={d} stroke={color} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+Object.assign(window, { Sidebar, Topbar, PageHead, Pill, Metric, Spark, NAV_ITEMS });
+
+/* === login.jsx === */
+// FL Portal — Login screen
+
+function LoginScreen({ onSubmit }) {
+  const [email, setEmail] = React.useState('rafael.camargo@flportal.com');
+  const [pass, setPass] = React.useState('••••••••••');
+  const [show, setShow] = React.useState(false);
+  const [remember, setRemember] = React.useState(true);
+  const [loading, setLoading] = React.useState(false);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(() => { setLoading(false); onSubmit(); }, 700);
+  };
+
+  return (
+    <div className="login" data-screen-label="01 Login">
+      {/* LEFT — form */}
+      <div className="login-left">
+        <div className="login-brand">
+          <div className="brand-mark"><span style={{position:'relative'}}>FL</span></div>
+          <div className="brand-name">
+            <strong>FL Portal</strong>
+            <small>Financial Lines · Subscrição e Emissão</small>
+          </div>
+        </div>
+
+        <div className="login-form-wrap">
+          <span className="eyebrow">Acesso · v2.4</span>
+          <h1>Bem-vindo<br/>de volta.</h1>
+          <p className="sub">Entre com suas credenciais corporativas para acessar cotações, apólices e sinistros.</p>
+
+          <form onSubmit={submit}>
+            <div className="field">
+              <label htmlFor="email">E-mail corporativo</label>
+              <input id="email" className="input" type="email" value={email}
+                     onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            </div>
+
+            <div className="field">
+              <div className="field-row">
+                <label htmlFor="pass">Senha</label>
+                <a href="#">Esqueci minha senha</a>
+              </div>
+              <div style={{position:'relative'}}>
+                <input id="pass" className="input" type={show ? 'text' : 'password'}
+                       value={pass} onChange={(e) => setPass(e.target.value)}
+                       style={{ paddingRight: 44 }} />
+                <button type="button"
+                        onClick={() => setShow(s => !s)}
+                        style={{position:'absolute', right:8, top:'50%', transform:'translateY(-50%)',
+                                width:32, height:32, display:'grid', placeItems:'center',
+                                color:'var(--gray)', borderRadius:8}}
+                        aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
+                  {show ? <IconEyeOff size={16}/> : <IconEye size={16}/>}
+                </button>
+              </div>
+            </div>
+
+            <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', margin:'6px 0 28px'}}>
+              <label className="checkbox">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                Manter sessão neste dispositivo
+              </label>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-lg" style={{width:'100%'}} disabled={loading}>
+              {loading ? (
+                <>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="rgba(255,255,255,0.25)" strokeWidth="2"/>
+                    <path d="M14 8a6 6 0 0 0-6-6" stroke="white" strokeWidth="2" strokeLinecap="round">
+                      <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="0.8s" repeatCount="indefinite"/>
+                    </path>
+                  </svg>
+                  Autenticando…
+                </>
+              ) : (
+                <>Entrar <IconArrow size={16}/></>
+              )}
+            </button>
+
+            <div style={{display:'flex', alignItems:'center', gap:12, margin:'24px 0'}}>
+              <span className="hairline" style={{flex:1}}/>
+              <span style={{fontSize:11, color:'var(--gray)', letterSpacing:'0.14em', textTransform:'uppercase'}}>ou</span>
+              <span className="hairline" style={{flex:1}}/>
+            </div>
+
+            <button type="button" className="btn btn-outline" style={{width:'100%', height:48}}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6z" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="m9 12 2 2 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Continuar com SSO corporativo
+            </button>
+          </form>
+
+          <div className="login-foot">
+            Primeiro acesso? <a href="#">Solicite credenciais ao administrador →</a>
+          </div>
+        </div>
+
+        <div className="login-meta-row">
+          <span>© 2026 FL Portal · Todos os direitos reservados</span>
+          <span style={{display:'flex', gap:18}}>
+            <a href="#">Privacidade</a>
+            <a href="#">Termos</a>
+            <a href="#">Status</a>
+          </span>
+        </div>
+      </div>
+
+      {/* RIGHT — visual */}
+      <div className="login-right">
+        <div className="lr-grid" />
+
+        <div>
+          <span className="lr-eyebrow">Maio · 2026 · ao vivo</span>
+          <h2 className="lr-headline">
+            Subscrição inteligente.<br/>
+            <em>Operação fluida.</em>
+          </h2>
+        </div>
+
+        {/* Floating ticker of recent quotes */}
+        <TickerStream />
+
+        <div style={{display:'flex', alignItems:'center', gap:10, fontSize:12, opacity:0.55, letterSpacing:'0.04em', position:'relative', zIndex:2}}>
+          <span style={{width:6, height:6, borderRadius:'50%', background:'oklch(0.75 0.18 155)', boxShadow:'0 0 8px oklch(0.75 0.18 155)'}}/>
+          <span style={{textTransform:'uppercase', letterSpacing:'0.18em', fontSize:11}}>Feed em tempo real · pipeline de subscrição</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Ticker stream — floats upwards continuously
+function TickerStream() {
+  const items = [
+    { code:'D&O',   client:'Grupo Velaris Energias S.A.',  sub:'Renovação · Energia',         prem:'R$ 4,28M',  delta:'+2,4', up:true,  status:'Em análise',    tone:'' },
+    { code:'E&O',   client:'Velaris Advogados S/S',         sub:'Novo · Advocacia tributária', prem:'R$ 412K',   delta:'+0,8', up:true,  status:'Cotada',         tone:'cool' },
+    { code:'Cyber', client:'Norte Construtora S.A.',        sub:'Endosso · Infra',             prem:'R$ 1,56M',  delta:'-1,2', up:false, status:'Em análise',    tone:'' },
+    { code:'RC G.', client:'Mediterrâneo Logística',        sub:'Renovação · Logística',       prem:'R$ 1,14M',  delta:'+3,1', up:true,  status:'Emitida',        tone:'' },
+    { code:'D&O',   client:'Banco Atrium Holdings',         sub:'Novo · Financeiro',           prem:'R$ 1,92M',  delta:'+1,6', up:true,  status:'Aprovação',     tone:'warn' },
+    { code:'Cyber', client:'Clinipulse Saúde',              sub:'Renovação · Healthtech',      prem:'R$ 980K',   delta:'-0,4', up:false, status:'Em análise',    tone:'' },
+    { code:'E&O',   client:'Audit Lyra Contadores',         sub:'Novo · Auditoria',            prem:'R$ 286K',   delta:'+0,5', up:true,  status:'Cotada',         tone:'cool' },
+    { code:'D&O',   client:'Atlas Mineração',               sub:'Renovação · Mineração',       prem:'R$ 12,4M',  delta:'+4,2', up:true,  status:'Em análise',    tone:'' },
+  ];
+
+  return (
+    <div className="lr-stream">
+      <div className="lr-stream-inner">
+        {[...items, ...items].map((it, i) => (
+          <div className="tk-card" key={i}>
+            <div className="tk-row1">
+              <span className="tk-code">{it.code}</span>
+              <span className={'tk-status ' + (it.tone || '')}>
+                <span className="pulse"/>{it.status}
+              </span>
+            </div>
+            <div>
+              <div className="tk-title">{it.client}</div>
+              <div className="tk-sub">{it.sub}</div>
+            </div>
+            <div className="tk-foot">
+              <span className="tk-prem"><small>Prêmio</small>{it.prem}</span>
+              <span className={'tk-delta ' + (it.up ? 'up' : 'down')}>
+                <svg viewBox="0 0 12 12" fill="none">
+                  {it.up
+                    ? <path d="M3 7.5 6 4.5l3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                    : <path d="M3 4.5 6 7.5l3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>}
+                </svg>
+                {it.delta}%
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { LoginScreen });
+
+/* === home.jsx === */
+// FL Portal — Home screen
+
+function HomeScreen({ onGo }) {
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Bom dia';
+    if (h < 18) return 'Boa tarde';
+    return 'Boa noite';
+  })();
+
+  const sparkUp = [4, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16];
+  const sparkDown = [16, 14, 15, 12, 13, 11, 10, 8, 9, 7, 5, 6];
+  const sparkFlat = [9, 10, 8, 11, 9, 12, 10, 13, 11, 12, 10, 13];
+
+  return (
+    <>
+      <PageHead
+        eyebrow="Visão geral · Semana 21"
+        title={`${greeting}, Rafael.`}
+        sub="Você tem 3 cotações aguardando ação, 1 sinistro escalado e 12 apólices a vencer nos próximos 30 dias."
+        actions={
+          <>
+            <button className="btn btn-outline"><IconDownload size={15}/>Exportar</button>
+            <button className="btn btn-primary" onClick={() => onGo('nova-cotacao')}>
+              <IconPlus size={15}/>Nova cotação
+            </button>
+          </>
+        }
+      />
+
+      {/* Metrics */}
+      <div className="metric-grid">
+        <Metric
+          label="Prêmio emitido (MTD)"
+          currency="R$"
+          value="42,8M"
+          delta="+12,4%"
+          caption="vs. mês anterior"
+          sparkline={<Spark values={sparkUp} color="oklch(0.62 0.13 155)" fill="oklch(0.95 0.06 155 / 0.5)"/>}
+        />
+        <Metric
+          label="Cotações ativas"
+          value="148"
+          delta="+8"
+          caption="hoje"
+          sparkline={<Spark values={sparkUp} color="var(--ink-3)" fill="rgba(20,20,22,0.05)"/>}
+        />
+        <Metric
+          label="Hit ratio"
+          value="38,2%"
+          delta="-2,1pp"
+          deltaTone="neg"
+          caption="vs. trimestre"
+          sparkline={<Spark values={sparkDown} color="oklch(0.58 0.18 25)" fill="oklch(0.96 0.05 25 / 0.5)"/>}
+        />
+        <Metric
+          label="Sinistros abertos"
+          value="7"
+          delta="0"
+          caption="estável"
+          sparkline={<Spark values={sparkFlat} color="var(--ink-3)" fill="rgba(20,20,22,0.05)"/>}
+        />
+      </div>
+
+      {/* Mid: chart + activity */}
+      <div className="split-2">
+        <div className="panel">
+          <div className="panel-head">
+            <div>
+              <h3>Prêmio por linha de negócio</h3>
+              <div style={{fontSize:12, color:'var(--gray)', marginTop:2}}>Últimos 12 meses · em R$ milhões</div>
+            </div>
+            <div className="head-actions">
+              <div className="tab-row">
+                <button className="tab">12M</button>
+                <button className="tab is-active">YTD</button>
+                <button className="tab">QTD</button>
+              </div>
+              <button className="icon-btn" title="Mais"><IconMore size={16}/></button>
+            </div>
+          </div>
+          <div className="chart-wrap">
+            <PremiumChart />
+            <div style={{display:'flex', gap:24, paddingTop:16, marginTop:8, borderTop:'1px solid var(--line)'}}>
+              <LegendDot color="var(--ink)" label="D&O" val="R$ 184M"/>
+              <LegendDot color="oklch(0.62 0.13 155)" label="E&O" val="R$ 96M"/>
+              <LegendDot color="oklch(0.58 0.12 245)" label="Cyber" val="R$ 142M"/>
+              <LegendDot color="var(--gray-2)" label="Crime" val="R$ 38M"/>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-head">
+            <h3>Atividade recente</h3>
+            <button className="tab">Ver tudo</button>
+          </div>
+          <div className="activity">
+            {ACTIVITY.map((a, i) => (
+              <div className="activity-item" key={i}>
+                <div className={'activity-dot ' + a.tone}><a.Icon/></div>
+                <div className="activity-body">
+                  <div className="activity-title">{a.title}</div>
+                  <div className="activity-meta">{a.meta}</div>
+                </div>
+                <div className="activity-time">{a.time}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom: pending actions */}
+      <div className="panel">
+        <div className="panel-head">
+          <div>
+            <h3>Ações pendentes</h3>
+            <div style={{fontSize:12, color:'var(--gray)', marginTop:2}}>Itens que aguardam você</div>
+          </div>
+          <div className="head-actions">
+            <button className="btn btn-ghost" style={{height:32, padding:'0 10px', fontSize:13}}>
+              <IconFilter size={14}/>Filtrar
+            </button>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th style={{paddingLeft:22}}>Item</th>
+                <th>Cliente</th>
+                <th>Tipo</th>
+                <th>Prazo</th>
+                <th className="t-num">Valor</th>
+                <th className="right" style={{paddingRight:22}}>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PENDING.map((p, i) => (
+                <tr key={i}>
+                  <td style={{paddingLeft:22}}><span className="code">{p.id}</span></td>
+                  <td><Client name={p.client} sub={p.sub} mono={p.mono}/></td>
+                  <td><Pill tone={p.tone} dot>{p.type}</Pill></td>
+                  <td>
+                    <div style={{display:'flex', alignItems:'center', gap:6, fontSize:13}}>
+                      <IconClock size={13}/>{p.deadline}
+                    </div>
+                  </td>
+                  <td className="t-num"><strong>{p.value}</strong></td>
+                  <td className="right" style={{paddingRight:22}}>
+                    <button className="btn btn-outline" style={{height:32, fontSize:13, padding:'0 14px'}}>
+                      {p.cta}<IconArrow size={13}/>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="panel-foot">
+          <span>5 de 12 itens</span>
+          <button className="tab">Ver todos os itens →</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+const ACTIVITY = [
+  { tone:'green', Icon: IconCheck,    title:'Apólice #AP-29401 emitida',    meta:'Grupo Velaris · D&O · USD 25M',          time:'há 12min' },
+  { tone:'info',  Icon: IconQuote,    title:'Cotação #FL-24819 atualizada', meta:'Mesa técnica solicitou documentação',      time:'há 38min' },
+  { tone:'warn',  Icon: IconClaim,    title:'Sinistro #SN-1102 escalado',   meta:'Lider · E&O · prioridade alta',            time:'há 2h' },
+  { tone:'green', Icon: IconPay,      title:'Pagamento recebido',           meta:'Cliente: Banco Atrium · R$ 2.146.000',    time:'há 3h' },
+  { tone:'',      Icon: IconPolicy,   title:'Renovação iniciada',           meta:'Velaris Energias · vence 06 ago',          time:'há 5h' },
+  { tone:'info',  Icon: IconBuilding, title:'Cliente cadastrado',           meta:'Norte Construtora · CNPJ verificado',      time:'ontem' },
+];
+
+const PENDING = [
+  { id:'FL-24819', client:'Grupo Velaris Energias',  sub:'D&O · Risco renovação', mono:'GV', type:'Cotação',       tone:'accent',  deadline:'2h 14min',  value:'R$ 4,28M', cta:'Revisar' },
+  { id:'FL-24802', client:'Banco Atrium Holdings',   sub:'E&O · Subscrição',      mono:'BA', type:'Aprovação',     tone:'warn',    deadline:'Hoje',      value:'R$ 1,92M', cta:'Aprovar' },
+  { id:'AP-29388', client:'Norte Construtora S.A.',  sub:'Cyber · Endosso',       mono:'NC', type:'Endosso',       tone:'info',    deadline:'Amanhã',    value:'R$ 312K',  cta:'Aprovar' },
+  { id:'SN-1102',  client:'Petrolux Refinaria',      sub:'D&O · Aviso de sinistro', mono:'PR', type:'Sinistro',     tone:'danger',  deadline:'Atrasado', value:'—',        cta:'Triagem' },
+  { id:'FL-24770', client:'TerraVista Agro',         sub:'D&O · Nova proposta',   mono:'TV', type:'Cotação',       tone:'accent',  deadline:'2 dias',    value:'R$ 880K',  cta:'Cotar' },
+];
+
+function Client({ name, sub, mono }) {
+  return (
+    <div className="client">
+      <div className="client-mono">{mono}</div>
+      <div className="client-meta">
+        <strong>{name}</strong>
+        <small>{sub}</small>
+      </div>
+    </div>
+  );
+}
+
+function LegendDot({ color, label, val }) {
+  return (
+    <div style={{display:'flex', alignItems:'center', gap:8}}>
+      <span style={{width:8, height:8, borderRadius:2, background:color}}/>
+      <span style={{fontSize:12, color:'var(--gray)'}}>{label}</span>
+      <strong style={{fontSize:13, fontVariantNumeric:'tabular-nums'}}>{val}</strong>
+    </div>
+  );
+}
+
+// ----- Stacked bar chart, hand-built ------------------------------
+function PremiumChart() {
+  const months = ['Jun','Jul','Ago','Set','Out','Nov','Dez','Jan','Fev','Mar','Abr','Mai'];
+  // (DOO, EO, Cyber, Crime) per month — synthetic, R$ M
+  const data = [
+    [14, 8, 11, 4], [16, 7, 12, 3], [13, 9, 13, 5], [15, 10, 11, 4],
+    [17, 8, 14, 3], [19, 9, 15, 4], [22, 11, 16, 5], [16, 7, 12, 3],
+    [18, 9, 13, 4], [20, 8, 14, 3], [24, 10, 16, 4], [26, 12, 18, 5],
+  ];
+  const colors = ['var(--ink)', 'oklch(0.62 0.13 155)', 'oklch(0.58 0.12 245)', 'var(--gray-2)'];
+  const maxTotal = Math.max(...data.map(d => d.reduce((a,b)=>a+b,0)));
+  const W = 760, H = 220, pad = { l: 36, r: 8, t: 12, b: 28 };
+  const innerW = W - pad.l - pad.r;
+  const innerH = H - pad.t - pad.b;
+  const bw = innerW / data.length * 0.62;
+  const step = innerW / data.length;
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:220, display:'block'}}>
+      {/* y grid */}
+      {[0, 0.25, 0.5, 0.75, 1].map((t, i) => {
+        const y = pad.t + innerH * (1 - t);
+        const val = Math.round(maxTotal * t);
+        return (
+          <g key={i}>
+            <line x1={pad.l} x2={W-pad.r} y1={y} y2={y} stroke="var(--line)" />
+            <text x={pad.l - 8} y={y + 3} textAnchor="end" fontSize="10" fill="var(--gray)" fontFamily="var(--ff-mono)">{val}</text>
+          </g>
+        );
+      })}
+      {/* bars */}
+      {data.map((segs, i) => {
+        const x = pad.l + step * i + (step - bw) / 2;
+        let yCursor = pad.t + innerH;
+        return (
+          <g key={i}>
+            {segs.map((v, si) => {
+              const h = (v / maxTotal) * innerH;
+              yCursor -= h;
+              const isLast = si === segs.length - 1;
+              const isFirst = si === 0;
+              return (
+                <rect key={si} x={x} y={yCursor} width={bw} height={h}
+                      fill={colors[si]}
+                      rx={isLast ? 4 : 0}
+                      ry={isLast ? 4 : 0}
+                      style={{ /* round only top */ }} />
+              );
+            })}
+            <text x={x + bw/2} y={H - 10} textAnchor="middle" fontSize="11" fill="var(--gray)">{months[i]}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+Object.assign(window, { HomeScreen });
+
+/* === cotacoes.jsx === */
+// FL Portal — Cotações screen
+
+const QUOTES = [
+  { id:'FL-24819', client:'Grupo Velaris Energias S.A.',  segm:'Energia', mono:'GV', product:'D&O',   limit:'USD 25M',   premium:'R$ 4.280.000', insurers:3, status:'analise',   created:'19 mai · 14:22', deadline:'2h 14min', subscritor:'R. Camargo' },
+  { id:'FL-24802', client:'Banco Atrium Holdings',         segm:'Financeiro', mono:'BA', product:'E&O',  limit:'R$ 80M',   premium:'R$ 1.920.000', insurers:4, status:'aprov',     created:'18 mai · 09:11', deadline:'Hoje',     subscritor:'M. Aragão' },
+  { id:'FL-24788', client:'Petrolux Refinaria',            segm:'Energia', mono:'PR', product:'D&O',     limit:'USD 50M',  premium:'R$ 6.140.000', insurers:5, status:'enviada',   created:'17 mai · 17:48', deadline:'4 dias',   subscritor:'R. Camargo' },
+  { id:'FL-24770', client:'TerraVista Agro',               segm:'Agro', mono:'TV', product:'D&O',         limit:'R$ 15M',   premium:'R$ 880.000',   insurers:2, status:'rascunho',  created:'17 mai · 11:02', deadline:'2 dias',   subscritor:'L. Tavares' },
+  { id:'FL-24755', client:'Norte Construtora S.A.',        segm:'Infra', mono:'NC', product:'Cyber',      limit:'R$ 30M',   premium:'R$ 1.560.000', insurers:6, status:'analise',   created:'16 mai · 16:30', deadline:'1 dia',    subscritor:'M. Aragão' },
+  { id:'FL-24744', client:'Mediterrâneo Logística',        segm:'Logística', mono:'ML', product:'E&O',   limit:'R$ 25M',   premium:'R$ 1.140.000', insurers:3, status:'emitida',   created:'15 mai · 10:14', deadline:'—',        subscritor:'R. Camargo' },
+  { id:'FL-24721', client:'Atlas Mineração',               segm:'Mineração', mono:'AM', product:'D&O',   limit:'USD 100M', premium:'R$ 12.400.000',insurers:7, status:'analise',   created:'14 mai · 18:55', deadline:'3 dias',   subscritor:'P. Yamada' },
+  { id:'FL-24710', client:'Clinipulse Saúde',              segm:'Saúde', mono:'CS', product:'Cyber',     limit:'R$ 20M',   premium:'R$ 980.000',   insurers:4, status:'rascunho',  created:'14 mai · 09:30', deadline:'7 dias',   subscritor:'L. Tavares' },
+  { id:'FL-24698', client:'Velocità Tech Holdings',        segm:'Tech', mono:'VT', product:'D&O+Cyber', limit:'USD 15M',  premium:'R$ 2.840.000', insurers:5, status:'recusada',  created:'13 mai · 14:00', deadline:'—',        subscritor:'M. Aragão' },
+];
+
+const STATUS_MAP = {
+  rascunho: { label: 'Rascunho',     tone: 'neutral' },
+  analise:  { label: 'Em análise',   tone: 'accent'  },
+  enviada:  { label: 'Enviada',      tone: 'info'    },
+  aprov:    { label: 'Aprovação',    tone: 'warn'    },
+  emitida:  { label: 'Emitida',      tone: 'accent'  },
+  recusada: { label: 'Recusada',     tone: 'danger'  },
+};
+
+const FILTERS = [
+  { id:'all',      label:'Todas',      count: 148 },
+  { id:'rascunho', label:'Rascunho',   count: 9 },
+  { id:'analise',  label:'Em análise', count: 14 },
+  { id:'enviada',  label:'Enviada',    count: 32 },
+  { id:'aprov',    label:'Aprovação',  count: 6 },
+  { id:'emitida',  label:'Emitidas',   count: 84 },
+  { id:'recusada', label:'Recusadas',  count: 3 },
+];
+
+function CotacoesScreen({ onOpenWizard }) {
+  const [filter, setFilter] = React.useState('all');
+  const visible = filter === 'all' ? QUOTES : QUOTES.filter(q => q.status === filter);
+
+  const sparkAccent = [4, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16];
+  const sparkInfo   = [10, 12, 11, 14, 13, 12, 14, 13, 16, 15, 18, 17];
+
+  return (
+    <>
+      <PageHead
+        eyebrow="Pipeline · Maio 2026"
+        title="Cotações"
+        sub="Acompanhe propostas, prazos e o andamento da análise técnica."
+        actions={
+          <>
+            <button className="btn btn-outline"><IconUpload size={15}/>Importar</button>
+            <button className="btn btn-outline"><IconDownload size={15}/>Exportar</button>
+            <button className="btn btn-accent" onClick={onOpenWizard}>
+              <IconPlus size={15}/>Nova cotação
+            </button>
+          </>
+        }
+      />
+
+      {/* Métricas */}
+      <div className="metric-grid">
+        <Metric
+          label="Cotações ativas"
+          value="148"
+          delta="+8 hoje"
+          caption="22 vencendo em 48h"
+          sparkline={<Spark values={sparkAccent} color="oklch(0.62 0.13 155)" fill="oklch(0.95 0.06 155 / 0.5)"/>}
+        />
+        <Metric
+          label="Prêmio em pipeline"
+          currency="R$"
+          value="184,2M"
+          delta="+18,6%"
+          caption="vs. mês anterior"
+          sparkline={<Spark values={sparkInfo} color="oklch(0.58 0.12 245)" fill="oklch(0.95 0.05 245 / 0.5)"/>}
+        />
+        <Metric
+          label="Tempo médio de resposta"
+          value="2,4 dias"
+          delta="-0,6d"
+          caption="meta: 3 dias"
+          sparkline={<Spark values={[16,14,13,12,11,10,9,9,8,7,7,6]} color="oklch(0.62 0.13 155)" fill="oklch(0.95 0.06 155 / 0.5)"/>}
+        />
+        <Metric
+          label="Hit ratio (30d)"
+          value="38,2%"
+          delta="-2,1pp"
+          deltaTone="neg"
+          caption="vs. trimestre"
+          sparkline={<Spark values={[14,15,13,16,14,13,12,13,11,12,10,11]} color="oklch(0.58 0.18 25)" fill="oklch(0.96 0.05 25 / 0.5)"/>}
+        />
+      </div>
+
+      {/* Lista */}
+      <div className="panel">
+        <div className="filters">
+          {FILTERS.map(f => (
+            <button
+              key={f.id}
+              className={'filter-chip' + (filter === f.id ? ' is-active' : '')}
+              onClick={() => setFilter(f.id)}
+            >
+              {f.label}
+              <span style={{
+                opacity: filter === f.id ? 0.7 : 1,
+                fontVariantNumeric:'tabular-nums',
+                fontWeight:600,
+                fontSize:12,
+              }}>{f.count}</span>
+            </button>
+          ))}
+          <span className="filter-spacer"/>
+          <button className="filter-chip"><IconCalendar size={12}/>Últimos 30 dias<IconDown size={12}/></button>
+          <button className="filter-chip"><IconFilter size={12}/>Mais filtros</button>
+        </div>
+
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th style={{paddingLeft:22, width:110}}>Nº</th>
+                <th>Cliente</th>
+                <th>Produto</th>
+                <th>Limite</th>
+                <th className="t-num">Prêmio</th>
+                <th>Status</th>
+                <th>Prazo</th>
+                <th>Subscritor</th>
+                <th className="right" style={{paddingRight:22, width:60}}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((q, i) => {
+                const s = STATUS_MAP[q.status];
+                return (
+                  <tr key={q.id}>
+                    <td style={{paddingLeft:22}}><span className="code">{q.id}</span></td>
+                    <td><Client name={q.client} sub={q.segm} mono={q.mono}/></td>
+                    <td>
+                      <span style={{fontSize:13, fontWeight:500}}>{q.product}</span>
+                    </td>
+                    <td><span className="t-mono" style={{fontSize:13}}>{q.limit}</span></td>
+                    <td className="t-num"><strong>{q.premium}</strong></td>
+                    <td><Pill tone={s.tone} dot>{s.label}</Pill></td>
+                    <td>
+                      <div style={{display:'flex', alignItems:'center', gap:6, fontSize:13,
+                                   color: q.deadline === 'Atrasado' ? 'oklch(0.55 0.18 25)' :
+                                          q.deadline === 'Hoje' ? 'oklch(0.45 0.14 75)' : 'var(--ink-2)'}}>
+                        {q.deadline !== '—' && <IconClock size={13}/>}
+                        {q.deadline}
+                      </div>
+                    </td>
+                    <td><span style={{fontSize:13, color:'var(--ink-2)'}}>{q.subscritor}</span></td>
+                    <td className="right" style={{paddingRight:22}}>
+                      <button className="icon-btn" style={{width:32, height:32, border:'none', background:'transparent'}}>
+                        <IconMore size={16}/>
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="panel-foot">
+          <span>{visible.length} de {filter === 'all' ? 148 : visible.length} cotações</span>
+          <div style={{display:'flex', alignItems:'center', gap:6}}>
+            <button className="filter-chip" style={{height:28, fontSize:12, padding:'0 10px'}}>Anterior</button>
+            <span style={{padding:'0 10px', fontSize:13, fontVariantNumeric:'tabular-nums'}}>1 / 17</span>
+            <button className="filter-chip" style={{height:28, fontSize:12, padding:'0 10px'}}>Próxima</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// Inline "dots" mini-viz showing how many insurers are engaged + responded
+function InsurersBar({ count }) {
+  const total = 8;
+  return (
+    <div style={{display:'flex', alignItems:'center', gap:8}}>
+      <div style={{display:'flex', gap:3}}>
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} style={{
+            width:6, height:14, borderRadius:2,
+            background: i < count ? 'var(--ink)' : 'var(--paper-2)',
+            border: i < count ? 'none' : '1px solid var(--line)',
+          }}/>
+        ))}
+      </div>
+      <span style={{fontSize:12, color:'var(--gray)', fontVariantNumeric:'tabular-nums'}}>{count}/{total}</span>
+    </div>
+  );
+}
+
+// Placeholder for other menu items
+function PlaceholderScreen({ title, sub }) {
+  return (
+    <>
+      <PageHead
+        title={title}
+        sub={sub}
+      />
+      <div className="placeholder">
+        <h2>{title}</h2>
+        <p>Esta seção faz parte do escopo do protótipo — telas detalhadas serão desenhadas em uma próxima rodada.</p>
+      </div>
+    </>
+  );
+}
+
+Object.assign(window, { CotacoesScreen, PlaceholderScreen });
+
+/* === wizard-data.jsx === */
+// FL Portal — Nova Cotação · data & options
+
+const PRODUTOS = [
+  { id:'eo',    name:'E&O',      full:'Errors & Omissions', desc:'Responsabilidade profissional para serviços e consultoria.', Icon: IconBriefcase },
+  { id:'do',    name:'D&O',      full:'Directors & Officers', desc:'Cobertura para administradores, conselheiros e diretores.', Icon: IconShield },
+  { id:'cyber', name:'Cyber',    full:'Cyber Risk',         desc:'Riscos cibernéticos, vazamento de dados e indisponibilidade.', Icon: IconChart },
+  { id:'rcg',   name:'RC Geral', full:'Responsabilidade Civil', desc:'Responsabilidade civil geral por danos a terceiros.',   Icon: IconBuilding },
+];
+
+const TIPOS_POR_PRODUTO = {
+  eo: [
+    { id:'advogados',         name:'Advogados',              desc:'Sociedades de advogados e advogados autônomos' },
+    { id:'contadores',        name:'Contadores',             desc:'Contadores, auditores e consultorias contábeis' },
+    { id:'arq_eng',           name:'Arquitetos & Engenheiros', desc:'Projetos, fiscalização e consultoria técnica' },
+    { id:'corretores_imov',   name:'Corretores de Imóveis',  desc:'Intermediação imobiliária e administração' },
+    { id:'corretores_seg',    name:'Corretores de Seguros',  desc:'Corretagem e consultoria de seguros' },
+    { id:'dentistas',         name:'Dentistas',              desc:'Atividade clínica e cirúrgica odontológica' },
+    { id:'medicos',           name:'Médicos',                desc:'Atividade médica e clínicas' },
+    { id:'ti',                name:'Tecnologia & Software',  desc:'Desenvolvimento, integração e SaaS' },
+  ],
+  do: [
+    { id:'spa',           name:'Sociedade Anônima',     desc:'Capital aberto ou fechado' },
+    { id:'ltda',          name:'Limitada',              desc:'Empresas de responsabilidade limitada' },
+    { id:'inst_fin',      name:'Instituição Financeira', desc:'Bancos, gestoras e corretoras' },
+    { id:'startups',      name:'Startups & VC-backed',  desc:'Empresas em rodadas de investimento' },
+  ],
+  cyber: [
+    { id:'corp_pj',       name:'Pessoa Jurídica',       desc:'Empresas em geral' },
+    { id:'fintech',       name:'Fintech',               desc:'Pagamentos, banking e ativos digitais' },
+    { id:'saude',         name:'Saúde',                 desc:'Hospitais, clínicas e healthtechs' },
+    { id:'ecommerce',     name:'E-commerce',            desc:'Varejo digital e marketplaces' },
+  ],
+  rcg: [
+    { id:'comercial',     name:'Comercial',             desc:'Estabelecimentos comerciais' },
+    { id:'industrial',    name:'Industrial',            desc:'Plantas industriais e fabris' },
+    { id:'eventos',       name:'Eventos',               desc:'Operadoras e produtoras de eventos' },
+    { id:'condominio',    name:'Condomínio',            desc:'Condomínios residenciais e comerciais' },
+  ],
+};
+
+const MODALIDADES = [
+  { id:'novo',       name:'Seguro novo',                    desc:'Primeira contratação ou cliente sem apólice ativa.',           Icon: IconPlus },
+  { id:'renovacao',  name:'Renovação de outra seguradora',  desc:'Cliente vindo de apólice ativa em outra seguradora.', Icon: IconShield },
+];
+
+// Mock CNPJ database
+const CNPJ_MOCK = {
+  '12345678000190': {
+    razao_social: 'Velaris & Associados Advogados S/S',
+    nome_fantasia: 'Velaris Advogados',
+    cnae: '6911-7/01 — Atividades jurídicas',
+    porte: 'Médio Porte',
+    endereco: 'Av. Paulista, 1.842, conj. 12 · Bela Vista',
+    cidade: 'São Paulo / SP',
+    cep: '01310-200',
+    abertura: '14 / 03 / 2008',
+    socios: '4 sócios · 18 advogados associados',
+  },
+};
+
+const ESPECIALIDADES_ADV = [
+  { id:'tributario', name:'Tributário' },
+  { id:'trabalhista', name:'Trabalhista' },
+  { id:'civil', name:'Cível' },
+  { id:'familia', name:'Família e Sucessões' },
+  { id:'empresarial', name:'Empresarial / Societário' },
+  { id:'penal', name:'Penal' },
+  { id:'consumidor', name:'Direito do Consumidor' },
+  { id:'imobiliario', name:'Imobiliário' },
+  { id:'ambiental', name:'Ambiental' },
+];
+
+const CONTROLES_ADV = [
+  { id:'prazos',    q:'Possui sistema de gerenciamento de prazos legais',           hint:'Software dedicado a controle de prazos processuais' },
+  { id:'manual',    q:'Possui manual interno de procedimentos e rotinas jurídicas', hint:'Procedimentos formalizados e revisados periodicamente' },
+  { id:'conflito',  q:'Possui controle de conflito de interesse entre clientes',     hint:'Mecanismo formal de verificação prévia' },
+  { id:'auditoria', q:'Possui auditoria interna ou externa',                          hint:'Auditoria contábil e/ou de processos' },
+  { id:'lgpd',      q:'Possui programa formal de LGPD e proteção de dados',           hint:'DPO designado, registro de tratamento e treinamentos' },
+  { id:'backup',    q:'Possui rotina de backup e plano de continuidade',              hint:'Backups versionados e plano de recuperação testado' },
+];
+
+const STEPS = [
+  { id:'produto',    name:'Produto',         hint:'Linha de cobertura' },
+  { id:'tipo',       name:'Tipo & Modalidade', hint:'Risco e tipo de seguro' },
+  { id:'cliente',    name:'Cliente',         hint:'Dados cadastrais' },
+  { id:'perfil',     name:'Perfil do risco', hint:'Especialidades e faturamento' },
+  { id:'controles',  name:'Controles internos', hint:'Governança e processos' },
+  { id:'limites',    name:'Limites & Condições', hint:'Garantia e comissão' },
+  { id:'resumo',     name:'Resumo & análise', hint:'Revisar e enviar' },
+];
+
+Object.assign(window, {
+  PRODUTOS, TIPOS_POR_PRODUTO, MODALIDADES, CNPJ_MOCK,
+  ESPECIALIDADES_ADV, CONTROLES_ADV, STEPS,
+});
+
+/* === wizard-steps.jsx === */
+// FL Portal — Nova Cotação · step components
+
+// ============================================================
+// Step 1 — Produto
+// ============================================================
+function StepProduto({ state, setState }) {
+  return (
+    <div className="opt-grid cols-2">
+      {PRODUTOS.map(p => {
+        const sel = state.produto === p.id;
+        return (
+          <button key={p.id} type="button"
+                  className={'opt' + (sel ? ' is-selected' : '')}
+                  onClick={() => setState({ produto: p.id, tipo: null /* reset downstream */ })}>
+            <div className="opt-check"><IconCheck /></div>
+            <div className="opt-icon"><p.Icon size={20}/></div>
+            <div>
+              <div className="opt-name">{p.name}</div>
+              <div style={{fontSize:11, letterSpacing:'0.04em', textTransform:'uppercase', color:'var(--gray)', marginTop:2}}>{p.full}</div>
+            </div>
+            <p className="opt-desc">{p.desc}</p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ============================================================
+// Step 2 — Tipo de risco + Modalidade
+// ============================================================
+function StepTipo({ state, setState }) {
+  const tipos = TIPOS_POR_PRODUTO[state.produto] || [];
+  return (
+    <>
+      <div className="group">
+        <div className="group-label">Tipo de risco</div>
+        <div className="group-hint">Selecione a categoria que melhor descreve a atividade do cliente.</div>
+        <div className="opt-grid cols-2">
+          {tipos.map(t => {
+            const sel = state.tipo === t.id;
+            return (
+              <button key={t.id} type="button"
+                      className={'opt compact' + (sel ? ' is-selected' : '')}
+                      onClick={() => setState({ tipo: t.id })}>
+                <div className="opt-icon"><IconBriefcase size={15}/></div>
+                <div style={{minWidth:0}}>
+                  <div className="opt-name">{t.name}</div>
+                  <div style={{fontSize:11, color:'var(--gray)', marginTop:2}}>{t.desc}</div>
+                </div>
+                <div className="opt-check"><IconCheck /></div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="group">
+        <div className="group-label">Tipo de seguro</div>
+        <div className="opt-grid cols-2">
+          {MODALIDADES.map(m => {
+            const sel = state.modalidade === m.id;
+            return (
+              <button key={m.id} type="button"
+                      className={'opt modality' + (sel ? ' is-selected' : '')}
+                      onClick={() => setState({ modalidade: m.id })}>
+                <div className="opt-check"><IconCheck /></div>
+                <div className="opt-icon"><m.Icon size={22}/></div>
+                <div className="opt-name">{m.name}</div>
+                <p className="opt-desc">{m.desc}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// Step 3 — Cliente (CNPJ + dados)
+// ============================================================
+function StepCliente({ state, setState }) {
+  const [loading, setLoading] = React.useState(false);
+
+  const formatCNPJ = (v) => {
+    const d = v.replace(/\D/g, '').slice(0, 14);
+    return d
+      .replace(/^(\d{2})(\d)/, '$1.$2')
+      .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/, '.$1/$2')
+      .replace(/(\d{4})(\d)/, '$1-$2');
+  };
+
+  const lookup = () => {
+    const raw = (state.cnpj || '').replace(/\D/g, '');
+    setLoading(true);
+    setTimeout(() => {
+      const data = CNPJ_MOCK[raw] || CNPJ_MOCK['12345678000190']; // fallback to demo
+      setState({ clienteData: data });
+      setLoading(false);
+    }, 600);
+  };
+
+  return (
+    <>
+      <div className="group">
+        <div className="group-label">CNPJ do cliente</div>
+        <div className="group-hint">Informe o CNPJ. Os dados cadastrais serão preenchidos automaticamente.</div>
+        <div className="cnpj-row">
+          <input
+            className="f-input t-mono"
+            placeholder="00.000.000/0000-00"
+            value={state.cnpj || ''}
+            maxLength={18}
+            onChange={(e) => setState({ cnpj: formatCNPJ(e.target.value) })}
+            style={{maxWidth: 280, letterSpacing:'0.02em'}}
+          />
+          <button type="button"
+                  className="btn btn-primary"
+                  onClick={lookup}
+                  disabled={loading || !(state.cnpj || '').replace(/\D/g,'').length}>
+            {loading ? 'Consultando…' : 'Consultar CNPJ'}
+          </button>
+          <button type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setState({ cnpj: '12.345.678/0001-90' })}
+                  title="Preencher com CNPJ de exemplo">
+            usar demo
+          </button>
+        </div>
+
+        {state.clienteData && (
+          <div className="cnpj-result">
+            <div className="full">
+              <div className="ck">Razão Social</div>
+              <div className="cv" style={{fontSize:18, fontWeight:600, letterSpacing:'-0.012em'}}>{state.clienteData.razao_social}</div>
+            </div>
+            <div>
+              <div className="ck">Nome Fantasia</div>
+              <div className="cv">{state.clienteData.nome_fantasia}</div>
+            </div>
+            <div>
+              <div className="ck">CNAE Principal</div>
+              <div className="cv">{state.clienteData.cnae}</div>
+            </div>
+            <div>
+              <div className="ck">Porte</div>
+              <div className="cv">{state.clienteData.porte}</div>
+            </div>
+            <div>
+              <div className="ck">Data de Abertura</div>
+              <div className="cv">{state.clienteData.abertura}</div>
+            </div>
+            <div className="full">
+              <div className="ck">Endereço completo</div>
+              <div className="cv">{state.clienteData.endereco} · {state.clienteData.cidade} · CEP {state.clienteData.cep}</div>
+            </div>
+            <div className="full">
+              <div className="ck">Composição</div>
+              <div className="cv">{state.clienteData.socios}</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {state.clienteData && (
+        <div className="group">
+          <div className="group-label">Contato responsável</div>
+          <div className="f-grid cols-2">
+            <div className="f">
+              <span className="f-label">Nome do responsável<span className="req">*</span></span>
+              <input className="f-input" placeholder="Ex.: Dra. Helena Veloso"
+                     value={state.contatoNome || ''}
+                     onChange={(e) => setState({ contatoNome: e.target.value })}/>
+            </div>
+            <div className="f">
+              <span className="f-label">Cargo</span>
+              <input className="f-input" placeholder="Ex.: Sócia Administradora"
+                     value={state.contatoCargo || ''}
+                     onChange={(e) => setState({ contatoCargo: e.target.value })}/>
+            </div>
+            <div className="f">
+              <span className="f-label">E-mail<span className="req">*</span></span>
+              <input className="f-input" type="email" placeholder="contato@cliente.com.br"
+                     value={state.contatoEmail || ''}
+                     onChange={(e) => setState({ contatoEmail: e.target.value })}/>
+            </div>
+            <div className="f">
+              <span className="f-label">Telefone</span>
+              <input className="f-input" placeholder="(11) 0000-0000"
+                     value={state.contatoTel || ''}
+                     onChange={(e) => setState({ contatoTel: e.target.value })}/>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ============================================================
+// Step 4 — Perfil do risco (Especialidades + Faturamento)
+// ============================================================
+function StepPerfil({ state, setState }) {
+  const espec = state.especialidades || [];
+  const toggle = (id) => {
+    const next = espec.includes(id) ? espec.filter(x => x !== id) : [...espec, id];
+    setState({ especialidades: next });
+  };
+
+  const onMoney = (key) => (e) => {
+    const raw = e.target.value.replace(/\D/g, '');
+    if (!raw) { setState({ [key]: '' }); return; }
+    const n = parseInt(raw, 10);
+    setState({ [key]: n.toLocaleString('pt-BR') });
+  };
+
+  return (
+    <>
+      <div className="group">
+        <div className="group-label">Áreas de especialidade</div>
+        <div className="group-hint">Selecione todas as áreas em que a banca atua. Mínimo de 1.</div>
+        <div className="chip-grid">
+          {ESPECIALIDADES_ADV.map(e => {
+            const on = espec.includes(e.id);
+            return (
+              <button key={e.id} type="button"
+                      className={'chip-opt' + (on ? ' is-on' : '')}
+                      onClick={() => toggle(e.id)}>
+                <span className="cbox"><IconCheck /></span>
+                {e.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="group">
+        <div className="group-label">Faturamento</div>
+        <div className="group-hint">Valores aproximados em reais — usados para cálculo de exposição.</div>
+        <div className="f-grid cols-2">
+          <div className="f">
+            <span className="f-label">Últimos 12 meses<span className="req">*</span></span>
+            <div className="f-wrap">
+              <span className="f-prefix">R$</span>
+              <input className="f-input with-prefix t-num"
+                     placeholder="0,00"
+                     value={state.fatPassado || ''}
+                     onChange={onMoney('fatPassado')}/>
+            </div>
+            <span className="f-hint">Faturamento bruto realizado.</span>
+          </div>
+          <div className="f">
+            <span className="f-label">Projetado · próximos 12 meses<span className="req">*</span></span>
+            <div className="f-wrap">
+              <span className="f-prefix">R$</span>
+              <input className="f-input with-prefix t-num"
+                     placeholder="0,00"
+                     value={state.fatProjetado || ''}
+                     onChange={onMoney('fatProjetado')}/>
+            </div>
+            <span className="f-hint">Projeção realista para o período de cobertura.</span>
+          </div>
+          <div className="f">
+            <span className="f-label">Número de profissionais</span>
+            <input className="f-input t-num" placeholder="Ex.: 22"
+                   value={state.profissionais || ''}
+                   onChange={(e) => setState({ profissionais: e.target.value.replace(/\D/g, '') })}/>
+            <span className="f-hint">Sócios + advogados associados.</span>
+          </div>
+          <div className="f">
+            <span className="f-label">% de receita em causas relevantes</span>
+            <div className="f-wrap">
+              <input className="f-input with-suffix t-num" placeholder="Ex.: 18"
+                     value={state.pctRelevante || ''}
+                     onChange={(e) => setState({ pctRelevante: e.target.value.replace(/\D/g, '') })}/>
+              <span className="f-suffix">%</span>
+            </div>
+            <span className="f-hint">Causas acima de R$ 5M de valor envolvido.</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// Step 5 — Controles internos
+// ============================================================
+function StepControles({ state, setState }) {
+  const controles = state.controles || {};
+  const setOne = (id, val) => setState({ controles: { ...controles, [id]: val } });
+  return (
+    <div className="yn-list">
+      {CONTROLES_ADV.map(c => {
+        const v = controles[c.id];
+        return (
+          <div className="yn-row" key={c.id}>
+            <div className="yn-q">{c.q}<small>{c.hint}</small></div>
+            <div className="yn-toggle">
+              <button className={v === 'sim' ? 'is-on' : ''} onClick={() => setOne(c.id, 'sim')}>Sim</button>
+              <button className={v === 'nao' ? 'is-on no' : ''} onClick={() => setOne(c.id, 'nao')}>Não</button>
+              <button className={v === 'na' ? 'is-on' : ''} onClick={() => setOne(c.id, 'na')}>N/A</button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ============================================================
+// Step 6 — Limites & Condições
+// ============================================================
+const LIMITE_OPCOES = [
+  '1.000.000', '2.000.000', '5.000.000', '10.000.000', '15.000.000',
+  '20.000.000', '25.000.000', '50.000.000', '100.000.000',
+];
+const MOEDAS = [
+  { id:'BRL', sym:'R$' },
+  { id:'USD', sym:'US$' },
+  { id:'EUR', sym:'€' },
+];
+
+function StepLimites({ state, setState }) {
+  const limites = state.limites || [{ moeda:'BRL', valor:'5.000.000' }];
+  const setLim = (i, patch) => {
+    const next = limites.map((l, idx) => idx === i ? { ...l, ...patch } : l);
+    setState({ limites: next });
+  };
+  const addLim = () => {
+    if (limites.length >= 3) return;
+    setState({ limites: [...limites, { moeda:'BRL', valor:'10.000.000' }] });
+  };
+  const rmLim = (i) => setState({ limites: limites.filter((_, idx) => idx !== i) });
+
+  return (
+    <>
+      <div className="group">
+        <div className="group-label">Limite de garantia desejado</div>
+        <div className="group-hint">Cadastre até 3 opções. A mesa técnica irá precificar cada limite separadamente.</div>
+        <div className="limit-list">
+          {limites.map((l, i) => (
+            <div className="limit-row" key={i}>
+              <div className="ln">{i + 1}</div>
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <select className="f-input" style={{width: 90}}
+                        value={l.moeda}
+                        onChange={(e) => setLim(i, { moeda: e.target.value })}>
+                  {MOEDAS.map(m => <option key={m.id} value={m.id}>{m.sym}</option>)}
+                </select>
+                <input className="f-input t-num" style={{flex:1}}
+                       list="limit-suggestions"
+                       value={l.valor}
+                       onChange={(e) => setLim(i, { valor: e.target.value })}/>
+              </div>
+              <select className="f-input"
+                      value={l.franquia || '10pct'}
+                      onChange={(e) => setLim(i, { franquia: e.target.value })}>
+                <option value="5pct">Franquia 5%</option>
+                <option value="10pct">Franquia 10%</option>
+                <option value="15pct">Franquia 15%</option>
+              </select>
+              <button className="rm" disabled={limites.length <= 1} onClick={() => rmLim(i)} aria-label="Remover">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+              </button>
+            </div>
+          ))}
+          <datalist id="limit-suggestions">
+            {LIMITE_OPCOES.map(v => <option key={v} value={v}/>)}
+          </datalist>
+        </div>
+        <button className="limit-add" disabled={limites.length >= 3} onClick={addLim}>
+          <IconPlus size={14}/> Adicionar opção de limite {limites.length >= 3 && '(máx. 3)'}
+        </button>
+      </div>
+
+      <div className="group">
+        <div className="group-label">Condições comerciais</div>
+        <div className="slider-wrap">
+          <div className="slider-head">
+            <div>
+              <div className="t-eyebrow" style={{color:'var(--gray)'}}>Comissão de corretagem</div>
+              <div className="slider-val">{state.comissao ?? 15}<small>%</small></div>
+            </div>
+            <div className="slider-meta">Padrão de mercado: 12% – 20%</div>
+          </div>
+          <input
+            type="range"
+            className="slider"
+            min="0" max="30" step="0.5"
+            value={state.comissao ?? 15}
+            onChange={(e) => setState({ comissao: parseFloat(e.target.value) })}
+          />
+          <div className="slider-ticks">
+            <span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span><span>30%</span>
+          </div>
+        </div>
+
+        <div className="f-grid cols-2" style={{marginTop:20}}>
+          <div className="f">
+            <span className="f-label">Vigência desejada</span>
+            <input className="f-input" type="text" placeholder="dd/mm/aaaa"
+                   value={state.vigencia || ''}
+                   onChange={(e) => setState({ vigencia: e.target.value })}/>
+          </div>
+          <div className="f">
+            <span className="f-label">Forma de pagamento</span>
+            <select className="f-input"
+                    value={state.pagamento || 'parc-12'}
+                    onChange={(e) => setState({ pagamento: e.target.value })}>
+              <option value="avista">À vista</option>
+              <option value="parc-04">4 parcelas</option>
+              <option value="parc-06">6 parcelas</option>
+              <option value="parc-12">12 parcelas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+Object.assign(window, {
+  StepProduto, StepTipo, StepCliente, StepPerfil, StepControles, StepLimites,
+  LIMITE_OPCOES, MOEDAS,
+});
+
+/* === wizard.jsx === */
+// FL Portal — Nova Cotação · Resumo step + wizard shell
+
+// ============================================================
+// Step 7 — Resumo
+// ============================================================
+function StepResumo({ state, onJumpTo, onSubmit, submitting }) {
+  const produto = PRODUTOS.find(p => p.id === state.produto);
+  const tipo = (TIPOS_POR_PRODUTO[state.produto] || []).find(t => t.id === state.tipo);
+  const modalidade = MODALIDADES.find(m => m.id === state.modalidade);
+  const cd = state.clienteData;
+  const especNames = (state.especialidades || [])
+    .map(id => ESPECIALIDADES_ADV.find(e => e.id === id)?.name)
+    .filter(Boolean);
+  const ctrlYes = Object.values(state.controles || {}).filter(v => v === 'sim').length;
+  const ctrlTotal = CONTROLES_ADV.length;
+
+  return (
+    <div className="review">
+      <Card num="1" title="Produto e modalidade" onEdit={() => onJumpTo(0)}>
+        <div className="review-grid">
+          <div>
+            <div className="rk">Produto</div>
+            <div className="rv">{produto?.name} <span style={{color:'var(--gray)', fontWeight:400}}>· {produto?.full}</span></div>
+          </div>
+          <div>
+            <div className="rk">Tipo de risco</div>
+            <div className="rv">{tipo?.name || '—'}</div>
+          </div>
+          <div className="span-2">
+            <div className="rk">Tipo de seguro</div>
+            <div className="rv">{modalidade?.name || '—'}</div>
+          </div>
+        </div>
+      </Card>
+
+      <Card num="2" title="Cliente" onEdit={() => onJumpTo(2)}>
+        <div className="review-grid">
+          <div className="span-2">
+            <div className="rk">Razão Social</div>
+            <div className="rv">{cd?.razao_social || '—'}</div>
+          </div>
+          <div>
+            <div className="rk">CNPJ</div>
+            <div className="rv t-mono">{state.cnpj || '—'}</div>
+          </div>
+          <div>
+            <div className="rk">Porte</div>
+            <div className="rv">{cd?.porte || '—'}</div>
+          </div>
+          <div className="span-2">
+            <div className="rk">Endereço</div>
+            <div className="rv">{cd ? `${cd.endereco} · ${cd.cidade}` : '—'}</div>
+          </div>
+          <div>
+            <div className="rk">Contato</div>
+            <div className="rv">{state.contatoNome || '—'}{state.contatoCargo ? ` · ${state.contatoCargo}` : ''}</div>
+          </div>
+          <div>
+            <div className="rk">E-mail</div>
+            <div className="rv">{state.contatoEmail || '—'}</div>
+          </div>
+        </div>
+      </Card>
+
+      <Card num="3" title="Perfil do risco" onEdit={() => onJumpTo(3)}>
+        <div className="review-grid">
+          <div className="span-2">
+            <div className="rk">Áreas de especialidade ({especNames.length})</div>
+            <div className="rv" style={{marginTop:6}}>
+              {especNames.length === 0 ? '—' : especNames.map(n => <span key={n} className="tag-mini">{n}</span>)}
+            </div>
+          </div>
+          <div>
+            <div className="rk">Faturamento · últimos 12m</div>
+            <div className="rv t-num">R$ {state.fatPassado || '—'}</div>
+          </div>
+          <div>
+            <div className="rk">Faturamento · projetado</div>
+            <div className="rv t-num">R$ {state.fatProjetado || '—'}</div>
+          </div>
+          <div>
+            <div className="rk">Profissionais</div>
+            <div className="rv t-num">{state.profissionais || '—'}</div>
+          </div>
+          <div>
+            <div className="rk">% Causas relevantes</div>
+            <div className="rv t-num">{state.pctRelevante || '0'}%</div>
+          </div>
+        </div>
+      </Card>
+
+      <Card num="4" title="Controles internos" onEdit={() => onJumpTo(4)}>
+        <div className="review-grid">
+          <div className="span-2">
+            <div className="rk">Controles confirmados</div>
+            <div className="rv" style={{display:'flex', alignItems:'baseline', gap:8}}>
+              <span style={{fontSize:28, fontWeight:600, letterSpacing:'-0.02em', fontVariantNumeric:'tabular-nums'}}>
+                {ctrlYes}<span style={{color:'var(--gray)', fontSize:18, fontWeight:500}}>/{ctrlTotal}</span>
+              </span>
+              <Pill tone={ctrlYes >= 4 ? 'accent' : ctrlYes >= 2 ? 'warn' : 'danger'} dot>
+                {ctrlYes >= 4 ? 'Bom nível' : ctrlYes >= 2 ? 'Atenção' : 'Insuficiente'}
+              </Pill>
+            </div>
+          </div>
+          {CONTROLES_ADV.map(c => {
+            const v = (state.controles || {})[c.id];
+            return (
+              <div key={c.id}>
+                <div className="rk" style={{textTransform:'none', letterSpacing:0, color:'var(--ink-3)', fontSize:12}}>{c.q}</div>
+                <div className="rv" style={{
+                  color: v === 'sim' ? 'oklch(0.45 0.13 155)' : v === 'nao' ? 'oklch(0.50 0.18 25)' : 'var(--gray)',
+                  fontWeight: 600, fontSize: 13, marginTop: 2,
+                }}>
+                  {v === 'sim' ? '✓ Sim' : v === 'nao' ? '✗ Não' : v === 'na' ? '— N/A' : '—'}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card num="5" title="Limites & Condições comerciais" onEdit={() => onJumpTo(5)}>
+        <div className="review-grid">
+          <div className="span-2">
+            <div className="rk">Limites de garantia</div>
+            <div className="rv" style={{marginTop:6, display:'flex', flexDirection:'column', gap:4}}>
+              {(state.limites || []).map((l, i) => {
+                const moeda = MOEDAS.find(m => m.id === l.moeda)?.sym || 'R$';
+                return (
+                  <div key={i} className="t-num" style={{fontSize:14}}>
+                    <strong>Opção {i + 1}:</strong> {moeda} {l.valor}
+                    <span style={{color:'var(--gray)', fontWeight:400, marginLeft:8}}>
+                      · Franquia {l.franquia === '5pct' ? '5%' : l.franquia === '15pct' ? '15%' : '10%'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <div className="rk">Comissão</div>
+            <div className="rv t-num">{state.comissao ?? 15}%</div>
+          </div>
+          <div>
+            <div className="rk">Pagamento</div>
+            <div className="rv">{({ avista:'À vista', 'parc-04':'4 parcelas', 'parc-06':'6 parcelas', 'parc-12':'12 parcelas' })[state.pagamento || 'parc-12']}</div>
+          </div>
+        </div>
+      </Card>
+
+      <div className="analyze-cta">
+        <div>
+          <h4>Tudo pronto para análise.</h4>
+          <p>Ao enviar, a cotação será encaminhada para a mesa técnica de subscrição. Você receberá o retorno em até 48 horas úteis com a precificação para cada limite escolhido.</p>
+        </div>
+        <button className="btn btn-accent" onClick={onSubmit} disabled={submitting}>
+          {submitting ? 'Enviando…' : <>Analisar <IconArrow size={16}/></>}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Card({ num, title, onEdit, children }) {
+  return (
+    <div className="review-card">
+      <div className="review-card-head">
+        <h4><span className="stepnum">{num}</span>{title}</h4>
+        <button className="edit" onClick={onEdit}>Editar <IconArrow size={12}/></button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// ============================================================
+// Validation per step
+// ============================================================
+function validateStep(idx, state) {
+  switch (idx) {
+    case 0: return !!state.produto;
+    case 1: return !!state.tipo && !!state.modalidade;
+    case 2: return !!state.clienteData && !!state.contatoNome && !!state.contatoEmail;
+    case 3: return (state.especialidades || []).length >= 1 && !!state.fatPassado && !!state.fatProjetado;
+    case 4: return CONTROLES_ADV.every(c => (state.controles || {})[c.id]);
+    case 5: return (state.limites || []).length >= 1 && (state.limites || []).every(l => l.valor);
+    case 6: return true;
+    default: return false;
+  }
+}
+
+function stepHint(idx, state) {
+  switch (idx) {
+    case 0: {
+      const p = PRODUTOS.find(x => x.id === state.produto);
+      return p ? p.name : null;
+    }
+    case 1: {
+      const t = (TIPOS_POR_PRODUTO[state.produto] || []).find(x => x.id === state.tipo);
+      const m = MODALIDADES.find(x => x.id === state.modalidade);
+      return [t?.name, m?.id === 'novo' ? 'Novo' : m?.id === 'renovacao' ? 'Renovação' : null].filter(Boolean).join(' · ');
+    }
+    case 2: return state.clienteData?.nome_fantasia || null;
+    case 3: {
+      const n = (state.especialidades || []).length;
+      return n > 0 ? `${n} área${n > 1 ? 's' : ''}` : null;
+    }
+    case 4: {
+      const yes = Object.values(state.controles || {}).filter(v => v === 'sim').length;
+      return yes > 0 ? `${yes}/${CONTROLES_ADV.length} controles` : null;
+    }
+    case 5: {
+      const n = (state.limites || []).length;
+      return n > 0 ? `${n} opção${n > 1 ? 'ões' : ''}` : null;
+    }
+    default: return null;
+  }
+}
+
+// ============================================================
+// Main wizard
+// ============================================================
+function NovaCotacaoScreen({ onCancel, onCompleted }) {
+  const [stepIdx, setStepIdx] = React.useState(0);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [state, _setState] = React.useState({
+    produto: null,
+    tipo: null,
+    modalidade: null,
+    cnpj: '',
+    clienteData: null,
+    contatoNome: '',
+    contatoCargo: '',
+    contatoEmail: '',
+    contatoTel: '',
+    especialidades: [],
+    fatPassado: '',
+    fatProjetado: '',
+    profissionais: '',
+    pctRelevante: '',
+    controles: {},
+    limites: [{ moeda:'BRL', valor:'5.000.000', franquia:'10pct' }],
+    comissao: 15,
+    vigencia: '',
+    pagamento: 'parc-12',
+  });
+  const setState = (patch) => _setState(s => ({ ...s, ...patch }));
+
+  const stepValid = validateStep(stepIdx, state);
+  const isLast = stepIdx === STEPS.length - 1;
+  const pct = Math.round(((stepIdx + (stepValid ? 1 : 0)) / STEPS.length) * 100);
+
+  const goNext = () => {
+    if (!stepValid) return;
+    setStepIdx(i => Math.min(i + 1, STEPS.length - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goPrev = () => {
+    setStepIdx(i => Math.max(i - 1, 0));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goTo = (i) => {
+    if (i <= stepIdx || validateStep(i - 1, state)) {
+      setStepIdx(i);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const submit = () => {
+    setSubmitting(true);
+    setTimeout(() => { setSubmitting(false); onCompleted && onCompleted(); }, 900);
+  };
+
+  const head = (() => {
+    switch (stepIdx) {
+      case 0: return { eyebrow:'Etapa 1 de 7', title:'Qual produto deseja cotar?', sub:'Selecione a linha de cobertura. Cada produto tem questionários e regras de subscrição específicos.' };
+      case 1: return { eyebrow:'Etapa 2 de 7', title:'Tipo e modalidade', sub:'Refine o perfil do risco e indique se é uma nova contratação ou renovação vinda de outra seguradora.' };
+      case 2: return { eyebrow:'Etapa 3 de 7', title:'Dados do cliente', sub:'Consultamos a base oficial pelo CNPJ e preenchemos os dados cadastrais automaticamente.' };
+      case 3: return { eyebrow:'Etapa 4 de 7', title:'Perfil do risco', sub:'Áreas de atuação e indicadores financeiros usados pela subscrição para precificar a cobertura.' };
+      case 4: return { eyebrow:'Etapa 5 de 7', title:'Controles internos', sub:'Práticas de governança da banca. Quanto mais controles, melhor a precificação tende a ficar.' };
+      case 5: return { eyebrow:'Etapa 6 de 7', title:'Limites e condições comerciais', sub:'Indique até 3 opções de limite de garantia. Cada opção será precificada separadamente pela mesa técnica.' };
+      case 6: return { eyebrow:'Etapa 7 de 7', title:'Resumo e envio', sub:'Confira os dados antes de enviar. Você pode editar qualquer etapa antes de submeter para análise.' };
+      default: return {};
+    }
+  })();
+
+  return (
+    <div data-screen-label="04 Nova Cotação">
+      <PageHead
+        eyebrow="Cotações"
+        title="Nova cotação"
+        sub="Wizard guiado · 7 etapas. Os dados são salvos automaticamente."
+        actions={
+          <>
+            <button className="btn btn-ghost" onClick={onCancel}>Cancelar e descartar</button>
+            <button className="btn btn-outline"><IconDownload size={15}/>Salvar rascunho</button>
+          </>
+        }
+      />
+
+      <div className="wizard">
+        {/* Side stepper */}
+        <aside className="wz-side">
+          <div className="wz-progress">
+            <div className="wz-progress-head">
+              <span className="t-eyebrow">Progresso</span>
+              <span className="pct">{pct}%</span>
+            </div>
+            <div className="wz-bar"><span style={{width: pct + '%'}}/></div>
+          </div>
+
+          <div className="wz-progress">
+            <div className="wz-progress-head" style={{marginBottom:14}}>
+              <span className="t-eyebrow">Etapas</span>
+              <span style={{fontSize:11, color:'var(--gray)'}}>{stepIdx + 1}/{STEPS.length}</span>
+            </div>
+            <div className="wz-steps">
+              {STEPS.map((s, i) => {
+                const done = i < stepIdx && validateStep(i, state);
+                const isCur = i === stepIdx;
+                const hint = stepHint(i, state);
+                return (
+                  <button key={s.id}
+                          className={'wz-step' + (isCur ? ' is-current' : '') + (done ? ' is-done' : '')}
+                          onClick={() => goTo(i)}>
+                    <div className="wz-marker">
+                      {done ? <IconCheck/> : (i + 1)}
+                    </div>
+                    <div className="wz-label">
+                      <span className="wz-name">{s.name}</span>
+                      <span className="wz-hint">{hint || s.hint}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mini summary card */}
+          <div className="wz-summary">
+            <h4>Resumo</h4>
+            <SummaryRow k="Produto" v={PRODUTOS.find(p => p.id === state.produto)?.name}/>
+            <SummaryRow k="Tipo" v={(TIPOS_POR_PRODUTO[state.produto] || []).find(t => t.id === state.tipo)?.name}/>
+            <SummaryRow k="Modalidade" v={MODALIDADES.find(m => m.id === state.modalidade)?.name}/>
+            <SummaryRow k="Cliente" v={state.clienteData?.nome_fantasia}/>
+            <SummaryRow k="Limites" v={(state.limites || []).length > 0 ? `${state.limites.length} opç${state.limites.length > 1 ? 'ões' : 'ão'}` : null}/>
+            <SummaryRow k="Comissão" v={state.comissao != null ? `${state.comissao}%` : null}/>
+          </div>
+        </aside>
+
+        {/* Main panel */}
+        <section className="wz-main">
+          <div className="wz-main-head">
+            <span className="t-eyebrow">{head.eyebrow}</span>
+            <h2>{head.title}</h2>
+            <p className="sub">{head.sub}</p>
+          </div>
+          <div className="wz-body">
+            {stepIdx === 0 && <StepProduto state={state} setState={setState}/>}
+            {stepIdx === 1 && <StepTipo state={state} setState={setState}/>}
+            {stepIdx === 2 && <StepCliente state={state} setState={setState}/>}
+            {stepIdx === 3 && <StepPerfil state={state} setState={setState}/>}
+            {stepIdx === 4 && <StepControles state={state} setState={setState}/>}
+            {stepIdx === 5 && <StepLimites state={state} setState={setState}/>}
+            {stepIdx === 6 && <StepResumo state={state} onJumpTo={goTo} onSubmit={submit} submitting={submitting}/>}
+          </div>
+          {!isLast && (
+            <div className="wz-foot">
+              <span className="wz-foot-info">
+                {stepValid
+                  ? <span style={{display:'inline-flex', alignItems:'center', gap:6, color:'oklch(0.45 0.13 155)'}}><IconCheck size={12}/>Pronto para continuar</span>
+                  : 'Preencha os campos obrigatórios para continuar'}
+              </span>
+              <div className="wz-foot-actions">
+                <button className="btn btn-ghost" onClick={goPrev} disabled={stepIdx === 0}>← Voltar</button>
+                <button className="btn btn-primary" onClick={goNext} disabled={!stepValid}>
+                  Continuar <IconArrow size={14}/>
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function SummaryRow({ k, v }) {
+  return (
+    <div className="wz-summary-row">
+      <span className="k">{k}</span>
+      <span className={'v' + (v ? '' : ' dim')}>{v || 'não definido'}</span>
+    </div>
+  );
+}
+
+Object.assign(window, { NovaCotacaoScreen, StepResumo, validateStep });
+
+/* === app.jsx === */
+// FL Portal — App root
+
+function App() {
+  const [authed, setAuthed] = React.useState(false);
+  const [route, setRoute] = React.useState('home');
+  const [toast, setToast] = React.useState(null);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2400);
+  };
+
+  if (!authed) {
+    return (
+      <LoginScreen onSubmit={() => { setAuthed(true); setRoute('home'); }}/>
+    );
+  }
+
+  const crumb = (() => {
+    if (route === 'nova-cotacao') return ['Cotações', 'Nova cotação'];
+    const item = NAV_ITEMS.find(i => i.id === route);
+    return [item ? item.label : 'Home'];
+  })();
+
+  const sideActive = route === 'nova-cotacao' ? 'cotacoes' : route;
+
+  return (
+    <div className="app">
+      <Sidebar
+        active={sideActive}
+        onSelect={setRoute}
+        onLogout={() => setAuthed(false)}
+      />
+      <main className="canvas" data-screen-label={`02 ${crumb[crumb.length - 1]}`}>
+        <Topbar crumb={crumb}/>
+        {route === 'home' && <HomeScreen onGo={setRoute}/>}
+        {route === 'cotacoes' && <CotacoesScreen onOpenWizard={() => setRoute('nova-cotacao')}/>}
+        {route === 'nova-cotacao' && (
+          <NovaCotacaoScreen
+            onCancel={() => setRoute('cotacoes')}
+            onCompleted={() => {
+              setRoute('cotacoes');
+              showToast('Cotação enviada para análise · mesa técnica notificada');
+            }}
+          />
+        )}
+        {route === 'dashboard'   && <PlaceholderScreen title="Dashboard"     sub="Indicadores consolidados de pipeline, performance e exposição."/>}
+        {route === 'apolices'    && <PlaceholderScreen title="Apólices"      sub="Apólices emitidas, endossos, renovações e documentos."/>}
+        {route === 'pagamentos'  && <PlaceholderScreen title="Pagamentos"    sub="Cobranças, conciliação financeira e repasses às corretoras."/>}
+        {route === 'sinistros'   && <PlaceholderScreen title="Sinistros"     sub="Avisos, regulação, reservas técnicas e pagamentos de sinistros."/>}
+        {route === 'configuracoes' && <PlaceholderScreen title="Configurações" sub="Usuários, permissões, integrações e parâmetros de subscrição."/>}
+      </main>
+      {toast && <div className="toast"><IconCheck size={14}/>{toast}</div>}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<script>
+/* === autopilot.js === */
+// FL Portal — Autopilot
+// Runs a scripted user journey when URL contains ?demo=1
+// Drives the real React app via native events (clicks + input dispatches).
+
+(function () {
+  if (!/[?&]demo=1/.test(location.search)) return;
+
+  // ---------- helpers ----------
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // React-friendly input setter (works with controlled inputs)
+  function setReactValue(el, value) {
+    const proto = el.tagName === 'TEXTAREA'
+      ? window.HTMLTextAreaElement.prototype
+      : el.tagName === 'SELECT'
+        ? window.HTMLSelectElement.prototype
+        : window.HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    setter.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function $(sel, root = document) { return root.querySelector(sel); }
+  function $all(sel, root = document) { return [...root.querySelectorAll(sel)]; }
+
+  // Find an element by text content (case-insensitive contains)
+  function byText(selector, text, root = document) {
+    const re = new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    return $all(selector, root).find(el => re.test(el.textContent || ''));
+  }
+
+  // Wait for selector to appear (or text match)
+  async function waitFor(matcher, { timeout = 8000 } = {}) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      const el = typeof matcher === 'function' ? matcher() : $(matcher);
+      if (el) return el;
+      await sleep(80);
+    }
+    throw new Error('waitFor timed out: ' + matcher);
+  }
+
+  // ---------- Visual cursor ----------
+  const cursor = document.createElement('div');
+  cursor.id = 'fl-autopilot-cursor';
+  cursor.innerHTML = `
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <path d="M5 3 5 22 10 17 13 24 16 23 13 16 20 16 Z"
+            fill="#161618" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+    </svg>
+    <span class="ring"></span>
+  `;
+  Object.assign(cursor.style, {
+    position: 'fixed',
+    left: '50%',
+    top: '50%',
+    transform: 'translate(-50%,-50%)',
+    pointerEvents: 'none',
+    zIndex: 99999,
+    transition: 'left 0.7s cubic-bezier(0.4,0.0,0.2,1), top 0.7s cubic-bezier(0.4,0.0,0.2,1)',
+    filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.25))',
+  });
+  const style = document.createElement('style');
+  style.textContent = `
+    #fl-autopilot-cursor .ring {
+      position: absolute;
+      left: 14px; top: 14px;
+      width: 0; height: 0;
+      border: 2px solid #161618;
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      opacity: 0;
+    }
+    #fl-autopilot-cursor.click .ring {
+      animation: fl-ap-click 0.6s ease-out;
+    }
+    @keyframes fl-ap-click {
+      0% { width: 8px; height: 8px; opacity: 0.8; }
+      100% { width: 48px; height: 48px; opacity: 0; }
+    }
+    #fl-autopilot-status {
+      position: fixed;
+      left: 50%; bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(20,20,22,0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font: 500 13px/1 -apple-system, "Inter", sans-serif;
+      letter-spacing: 0.04em;
+      z-index: 99998;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      display: flex; align-items: center; gap: 10px;
+    }
+    #fl-autopilot-status .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: oklch(0.75 0.18 155);
+      box-shadow: 0 0 8px oklch(0.75 0.18 155);
+    }
+  `;
+  document.head.appendChild(style);
+
+  let status;
+  function setStatus(text) {
+    if (!status) {
+      status = document.createElement('div');
+      status.id = 'fl-autopilot-status';
+      document.body.appendChild(status);
+    }
+    status.innerHTML = `<span class="dot"></span>${text}`;
+  }
+
+  function moveCursorTo(el) {
+    const r = el.getBoundingClientRect();
+    cursor.style.left = (r.left + r.width / 2) + 'px';
+    cursor.style.top = (r.top + r.height / 2) + 'px';
+  }
+
+  // Scroll the page so el is centered (or comfortably in view) before interacting.
+  // Uses window.scroll (NOT scrollIntoView) and respects an offset for the
+  // sticky topbar.
+  async function ensureVisible(el, { topPad = 140, bottomPad = 160, smooth = true } = {}) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    let dy = 0;
+    if (r.top < topPad) {
+      dy = r.top - topPad;
+    } else if (r.bottom > vh - bottomPad) {
+      dy = r.bottom - (vh - bottomPad);
+    }
+    if (Math.abs(dy) > 2) {
+      window.scrollBy({ top: dy, left: 0, behavior: smooth ? 'smooth' : 'auto' });
+      // wait for smooth scroll to settle
+      await sleep(smooth ? 650 : 30);
+    }
+  }
+
+  async function clickEl(el, { hover = 1100, after = 700 } = {}) {
+    if (!el) return;
+    await ensureVisible(el);
+    moveCursorTo(el);
+    await sleep(hover);
+    cursor.classList.add('click');
+    el.click();
+    await sleep(180);
+    cursor.classList.remove('click');
+    await sleep(after);
+  }
+
+  async function typeInto(el, text, { perChar = 45, after = 500 } = {}) {
+    if (!el) return;
+    await ensureVisible(el);
+    moveCursorTo(el);
+    el.focus && el.focus();
+    await sleep(220);
+    // type char by char for visual effect, but commit final value at the end
+    let cur = '';
+    for (const ch of text) {
+      cur += ch;
+      setReactValue(el, cur);
+      await sleep(perChar);
+    }
+    await sleep(after);
+  }
+
+  // ---------- The journey ----------
+  async function journey() {
+    document.body.appendChild(cursor);
+
+    // 1) Login
+    setStatus('Login · entrando no FL Portal');
+    const submit = await waitFor(() => byText('button.btn-primary', 'Entrar'));
+    await sleep(1800);
+    await clickEl(submit, { hover: 1300, after: 1900 });
+
+    // 2) Navigate to Cotações
+    setStatus('Abrindo Cotações');
+    const navCot = await waitFor(() => byText('.nav-item', 'Cotações'));
+    await clickEl(navCot, { hover: 1100, after: 1600 });
+
+    // 3) Nova cotação
+    setStatus('Iniciando nova cotação');
+    const novaCot = await waitFor(() => byText('button', 'Nova cotação'));
+    await clickEl(novaCot, { hover: 1300, after: 1600 });
+
+    // ---- Wizard ----
+    // STEP 1 — Produto: E&O
+    setStatus('Etapa 1 · Selecionando produto E&O');
+    const eoCard = await waitFor(() => {
+      const cards = $all('.opt');
+      return cards.find(c => /^\s*E&O/.test(c.querySelector('.opt-name')?.textContent || ''));
+    });
+    await clickEl(eoCard, { hover: 1600, after: 1300 });
+    let next = await waitFor(() => byText('.wz-foot-actions button.btn-primary', 'Continuar'));
+    await clickEl(next, { hover: 900, after: 1500 });
+
+    // STEP 2 — Tipo (Advogados) + Modalidade (Novo)
+    setStatus('Etapa 2 · Tipo: Advogados · Seguro novo');
+    const advCard = await waitFor(() => {
+      return $all('.opt.compact').find(c => /Advogados/.test(c.textContent || ''));
+    });
+    await clickEl(advCard, { hover: 1300, after: 1100 });
+
+    const novoCard = await waitFor(() => {
+      return $all('.opt.modality').find(c => /Seguro novo/i.test(c.textContent || ''));
+    });
+    await clickEl(novoCard, { hover: 1100, after: 1200 });
+    next = await waitFor(() => byText('.wz-foot-actions button.btn-primary', 'Continuar'));
+    await clickEl(next, { hover: 900, after: 1500 });
+
+    // STEP 3 — Cliente (CNPJ)
+    setStatus('Etapa 3 · Consultando CNPJ do cliente');
+    const cnpjInput = await waitFor(() => $('input[placeholder*="00.000.000"]'));
+    await typeInto(cnpjInput, '12345678000190', { perChar: 65, after: 700 });
+    const consultar = byText('button.btn-primary', 'Consultar CNPJ');
+    await clickEl(consultar, { hover: 1100, after: 1800 });
+
+    setStatus('Etapa 3 · Preenchendo contato responsável');
+    const contNome = await waitFor(() => $('input[placeholder*="Helena Veloso"]'));
+    await typeInto(contNome, 'Dra. Helena Veloso', { perChar: 50, after: 450 });
+    const contCargo = $('input[placeholder*="Sócia"]');
+    await typeInto(contCargo, 'Sócia Administradora', { perChar: 45, after: 450 });
+    const contMail = $('input[type="email"][placeholder*="contato@"]');
+    await typeInto(contMail, 'helena@velaris.adv.br', { perChar: 40, after: 600 });
+
+    next = byText('.wz-foot-actions button.btn-primary', 'Continuar');
+    await clickEl(next, { hover: 900, after: 1500 });
+
+    // STEP 4 — Perfil (especialidades + faturamento)
+    setStatus('Etapa 4 · Selecionando especialidades');
+    for (const name of ['Tributário', 'Empresarial', 'Cível']) {
+      const chip = $all('.chip-opt').find(c => new RegExp(name).test(c.textContent || ''));
+      if (chip) await clickEl(chip, { hover: 600, after: 400 });
+    }
+
+    setStatus('Etapa 4 · Informando faturamento');
+    const fatInputs = $all('input.f-input.with-prefix.t-num');
+    if (fatInputs[0]) await typeInto(fatInputs[0], '8500000', { perChar: 60, after: 450 });
+    if (fatInputs[1]) await typeInto(fatInputs[1], '9800000', { perChar: 60, after: 450 });
+    const profInput = $all('input.f-input.t-num').find(i => /22|profissionais/i.test(i.placeholder || ''));
+    if (profInput) await typeInto(profInput, '22', { perChar: 110, after: 450 });
+
+    next = byText('.wz-foot-actions button.btn-primary', 'Continuar');
+    await clickEl(next, { hover: 900, after: 1500 });
+
+    // STEP 5 — Controles (Sim para todos)
+    setStatus('Etapa 5 · Confirmando controles internos');
+    const rows = $all('.yn-row');
+    for (const r of rows) {
+      const sim = $all('button', r).find(b => /^Sim$/i.test(b.textContent || ''));
+      if (sim) await clickEl(sim, { hover: 380, after: 320 });
+    }
+
+    next = byText('.wz-foot-actions button.btn-primary', 'Continuar');
+    await clickEl(next, { hover: 900, after: 1500 });
+
+    // STEP 6 — Limites (já pré-preenchido com R$ 5.000.000) → continuar
+    setStatus('Etapa 6 · Limites e condições comerciais');
+    await sleep(1600);
+    next = byText('.wz-foot-actions button.btn-primary', 'Continuar');
+    await clickEl(next, { hover: 1300, after: 1500 });
+
+    // STEP 7 — Resumo → Analisar
+    setStatus('Etapa 7 · Enviando para análise');
+    const analyze = await waitFor(() => byText('button.btn-accent', 'Analisar'));
+    await clickEl(analyze, { hover: 1700, after: 2200 });
+
+    setStatus('Cotação enviada · jornada completa');
+    await sleep(5000);
+
+    // Loop again
+    setStatus('Reiniciando demonstração…');
+    await sleep(1200);
+    location.reload();
+  }
+
+  // Kick off after first paint
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      journey().catch(err => {
+        console.error('[autopilot] failed', err);
+        setStatus('Erro no autopilot · recarregando…');
+        setTimeout(() => location.reload(), 2000);
+      });
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>
